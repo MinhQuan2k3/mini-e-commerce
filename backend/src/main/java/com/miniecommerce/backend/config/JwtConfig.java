@@ -32,9 +32,9 @@ public class JwtConfig {
             );
         }
 
-        if (keyBytes.length != 32) {
+        if (keyBytes.length < 32) {
             throw new IllegalStateException(
-                    "JWT secret must decode to exactly 32 bytes for HS256"
+                    "JWT secret must decode to at least 32 bytes for HS256"
             );
         }
 
