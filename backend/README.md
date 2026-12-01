@@ -542,6 +542,12 @@ Backend trả về response JSON theo cấu trúc `ApiResponse` khi xảy ra l�
 
 Các lỗi xác thực và từ chối truy cập được xử lý thông qua `CustomAuthenticationEntryPoint` và `CustomAccessDeniedHandler`, bảo đảm response JSON thống nhất với cấu trúc `ApiResponse`.
 
+**Lưu ý đối với Client/Frontend:**
+
+- Các endpoint công khai vẫn có thể trả về `401 Unauthorized` nếu Client gửi kèm Bearer Token không hợp lệ hoặc đã hết hạn. Vì vậy, Client chỉ nên gửi Authorization header khi có access token còn hiệu lực.
+- Khi nhận `401 Unauthorized` do access token không hợp lệ hoặc hết hạn, Client cần xóa access token đang lưu và chuyển Authentication State về trạng thái chưa đăng nhập (Guest/logged-out).
+- Không tiếp tục sử dụng hoặc tự động gửi lại request với access token đã bị từ chối.
+
 ## 12. Lưu ý bảo mật
 
 - Không commit mật khẩu MySQL hoặc thông tin bí mật lên Git.
