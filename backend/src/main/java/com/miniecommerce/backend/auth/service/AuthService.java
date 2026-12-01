@@ -73,10 +73,12 @@ public class AuthService {
     @Transactional(readOnly = true)
     public User authenticate(String email, String password) {
         if (email == null || email.isBlank()) {
+            log.warn("Login failed");
             throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
         }
 
         if (password == null) {
+            log.warn("Login failed");
             throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
         }
 
@@ -85,10 +87,12 @@ public class AuthService {
         try {
             userDetails = userDetailsService.loadUserByUsername(email.trim());
         } catch (UsernameNotFoundException exception) {
+            log.warn("Login failed");
             throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
         }
 
         if (!passwordEncoder.matches(password, userDetails.getPassword())) {
+            log.warn("Login failed");
             throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
         }
 
@@ -109,6 +113,7 @@ public class AuthService {
         );
 
         String accessToken = jwtService.generateToken(user);
+        log.info("User logged in: userId={}", user.getId());
 
         return new LoginResponse(
                 accessToken,
