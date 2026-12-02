@@ -3,7 +3,7 @@
 | Item                    | Description                                                                                                                                                                                                                                                                      |
 |-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Người lập               | Nguyễn Minh Quân                                                                                                                                                                                                                                                                 |
-| Ngày cập nhật           | 25/11/2026                                                                                                                                                                                                                                                                       |
+| Ngày cập nhật           | 02/12/2026                                                                                                                                                                                                                                                                       |
 | Căn cứ                  | `requirement-specification.md`, `api-specification.md`, `entity-relationship-diagram.md`, `class-diagram.md`, `coding-convention.md`, `git-convention.md`, `environment-setup.md`, `uoc-luong-dau-viec-tuan-2-6.md`, Kế hoạch Tuần 2, Review Tuần 3 lần 1 và Review Tuần 3 lần 2 |
 | Feedback được đối chiếu | K-01 đến K-08                                                                                                                                                                                                                                                                    |
 | Quyết định áp dụng      | D-11, D-12, D-13, D-14                                                                                                                                                                                                                                                                 |
@@ -47,8 +47,7 @@ không đồng nghĩa toàn bộ công việc phải hoàn thành trong 7 ngày 
 - Nếu khối lượng thực tế vượt mức tham chiếu 30 giờ, cần theo dõi Actual
   Time và điều chỉnh thời điểm hoàn thành; không tự ý giảm estimate của
   task.
-- Ngày hoàn thành từng nhóm branch được theo dõi theo §4.2; các ngày này là lịch
-  dự kiến để reviewer xác nhận, không phải deadline đã được phê duyệt.
+- Các ngày ở §4.2 đã được chốt theo D-14; đối chiếu ngày merge thực tế khi PR tương ứng được merge.
 
 ### 1.2. Quyết định và nguyên tắc phân bổ (D-06, D-11)
 
@@ -652,8 +651,8 @@ race condition.
 - Mockito Unit Test: khi Repository trả affected rows = 0, Service phải
   xử lý lỗi 409 và không xóa CartItem.
 - Integration Test sử dụng `@SpringBootTest` và H2 MySQL mode:
-- Checkout không đủ stock → stock không đổi, không có Order dở dang.
-- Transaction rollback đúng khi có lỗi.
+  - Checkout không đủ stock → stock không đổi, không có Order dở dang.
+  - Transaction rollback đúng khi có lỗi.
 - Không bắt buộc viết test đa luồng thực sự.
 
 **Commit mẫu:**
@@ -811,8 +810,7 @@ merge vào `main` lần lượt ngày 20/11/2026 và 23/11/2026.
 2.  Tạo từng branch chức năng theo đúng Git Convention; chỉ tạo branch
     tiếp theo sau khi PR trước đã được merge nếu có dependency.
 3.  Không tạo stacked PR nếu không có lý do kỹ thuật cần thiết.
-4.  Các ngày dự kiến ở §4.2 là mốc kế hoạch để reviewer xác nhận; cần
-    đối chiếu ngày hoàn thành thực tế khi PR tương ứng được merge.
+4.  Các ngày ở §4.2 đã được chốt theo D-14; đối chiếu ngày merge thực tế khi PR tương ứng được merge.
 
 ### 4.2. Nhóm branch và lịch hoàn thành dự kiến
 
