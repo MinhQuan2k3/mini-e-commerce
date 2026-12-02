@@ -126,10 +126,11 @@ Backend sử dụng các biến sau:
 | `DB_URL` | JDBC URL kết nối MySQL |
 | `DB_USERNAME` | Tên tài khoản MySQL |
 | `DB_PASSWORD` | Mật khẩu tài khoản MySQL |
-| `ADMIN_EMAIL` | Email dự kiến của tài khoản Admin |
-| `ADMIN_PASSWORD` | Mật khẩu dự kiến của tài khoản Admin |
+| `ADMIN_EMAIL` | Email của tài khoản Admin mặc định |
+| `ADMIN_PASSWORD` | Mật khẩu của tài khoản Admin mặc định |
 | `SPRING_PROFILES_ACTIVE` | Profile Spring Boot cần kích hoạt, ví dụ `dev` |
 | `CORS_ALLOWED_ORIGINS` | Danh sách origin được phép truy cập Backend qua CORS, phân cách bằng dấu phẩy |
+| `JWT_SECRET` | Secret Base64 dùng để ký và xác thực JWT bằng thuật toán HS256 |
 
 File `.env.example` tại thư mục gốc repository cung cấp giá trị mẫu cho các biến này.
 
@@ -141,16 +142,29 @@ Có thể sao chép `.env.example` thành `.env` để lưu thông tin cấu hì
 
 Nếu một trong hai biến bị bỏ trống, tài khoản Admin sẽ không được tạo. Nếu email đã tồn tại, ứng dụng sẽ bỏ qua việc tạo tài khoản trùng lặp. Mật khẩu được mã hóa bằng BCrypt trước khi lưu vào database.
 
-`CORS_ALLOWED_ORIGINS` là biến tùy chọn, dùng để cấu hình các origin được phép gửi
-cross-origin request đến Backend. Mỗi origin cần bao gồm scheme và port nếu có,
-ví dụ `http://localhost:5173`.
+`CORS_ALLOWED_ORIGINS` là biến tùy chọn, dùng để cấu hình các origin được phép gửi cross-origin request đến Backend. Mỗi origin cần bao gồm scheme và port nếu có, ví dụ `http://localhost:5173`.
 
-Có thể khai báo nhiều origin bằng cách phân cách bằng dấu phẩy. Không thêm dấu `/`
-ở cuối origin.
+Có thể khai báo nhiều origin bằng cách phân cách bằng dấu phẩy. Không thêm dấu `/` ở cuối origin.
 
-Nếu chưa xác định công cụ và port Frontend, có thể để biến này trống. Khi đó Backend
-không cho phép cross-origin request từ các origin bên ngoài. Cần cập nhật biến này
-khi bắt đầu tích hợp Frontend.
+Nếu chưa xác định công cụ và port Frontend, có thể để biến này trống. Khi đó Backend không cho phép cross-origin request từ các origin bên ngoài. Cần cập nhật biến này khi bắt đầu tích hợp Frontend.
+
+`JWT_SECRET` được sử dụng để ký và xác thực access token theo thuật toán HS256. Giá trị phải là chuỗi Base64 hợp lệ, sau khi giải mã phải có độ dài tối thiểu 32 byte.
+
+Có thể tạo secret bằng một trong các lệnh sau:
+
+**OpenSSL:**
+
+```bash
+openssl rand -base64 32
+```
+
+**PowerShell 7:**
+
+```powershell
+[Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
+
+Sao chép kết quả vào biến môi trường `JWT_SECRET`. Không sử dụng secret mẫu trong `.env.example` cho môi trường thực tế và tuyệt đối không commit secret thật lên Git.
 
 ### 5.2. Cấu hình trong IntelliJ IDEA
 
@@ -168,9 +182,12 @@ ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=your_admin_password
 SPRING_PROFILES_ACTIVE=dev
 CORS_ALLOWED_ORIGINS=http://localhost:<frontend-port>
+JWT_SECRET=your_base64_encoded_jwt_secret
 ```
-Thay `<frontend-port>` bằng port thực tế của Frontend khi bắt đầu tích hợp.
-Nếu chưa triển khai Frontend, có thể để trống `CORS_ALLOWED_ORIGINS`.
+
+Thay các giá trị mẫu bằng thông tin thực tế trên máy cá nhân. Thay `<frontend-port>` bằng port thực tế của Frontend khi bắt đầu tích hợp. Nếu chưa triển khai Frontend, có thể để trống `CORS_ALLOWED_ORIGINS`.
+
+`JWT_SECRET` phải được tạo riêng bằng phương pháp an toàn như hướng dẫn tại §5.1. Không sử dụng giá trị minh họa ở trên làm secret thực tế.
 
 **Kích hoạt profile dev:**
 
@@ -181,8 +198,6 @@ Profile `dev` bật SQL logging (`show-sql`, `format_sql`) và DEBUG logging cho
 Nếu không khai báo `SPRING_PROFILES_ACTIVE`, ứng dụng sử dụng cấu hình mặc định trong `application.yml`. Không nên bật SQL logging trong môi trường triển khai.
 
 6. Nhấn **Apply → OK** để lưu cấu hình.
-
-Thay các giá trị mẫu bằng thông tin thực tế trên máy cá nhân.
 
 ## 6. Chạy ứng dụng
 
@@ -263,11 +278,17 @@ Các file cấu hình Postman nằm tại thư mục `postman/` ở thư mục g
 
 **Các bước thực hiện:**
 
-1. Khởi động backend và bảo đảm API có thể truy cập tại http://localhost:8080. Nếu sử dụng Postman Web, cần kết nối Postman Desktop Agent để gửi requests đến localhost.
+1. Khởi động Backend và bảo đảm API có thể truy cập tại `http://localhost:8080`. Nếu sử dụng Postman Web, cần kết nối Postman Desktop Agent để gửi requests đến localhost.
 2. Mở Postman và import hai file JSON ở trên.
 3. Chọn Environment `Mini E-commerce - Local`.
 4. Kiểm tra biến `baseUrl` có giá trị `http://localhost:8080/api`.
-5. Mở Collection `Mini-Ecommerce-API` và chạy toàn bộ requests bằng Collection Runner với thứ tự mặc định.
+5. Cấu hình thông tin tài khoản Admin trong Environment:
+    - `adminEmail`: email phải trùng với giá trị `ADMIN_EMAIL` đã cấu hình cho Backend.
+    - `adminPassword`: mật khẩu phải trùng với giá trị `ADMIN_PASSWORD` đã cấu hình cho Backend.
+    - Không commit email và mật khẩu thực tế hoặc thông tin đăng nhập cá nhân lên Git.
+6. Nếu chưa có Customer dùng để kiểm thử, có thể chạy request `Register Customer` trong nhóm `Authentication` để tạo tài khoản.
+7. Chạy request `Login Customer` hoặc `Login Admin` tương ứng. Collection sẽ lưu access token nhận được vào Environment để sử dụng cho các request tiếp theo.
+8. Mở Collection `Mini E-commerce API` và chạy toàn bộ requests bằng Collection Runner với thứ tự mặc định.
 
 Collection được tổ chức thành các nhóm:
 
@@ -279,11 +300,14 @@ Collection được tổ chức thành các nhóm:
 
 **Lưu ý về xác thực:**
 
-Spring Security đã được tích hợp nhưng JWT authentication và luồng đăng nhập chưa được triển khai. Vì vậy:
+- `POST /auth/register` và `POST /auth/login` là các endpoint công khai.
+- Request `Login Customer` sử dụng thông tin Customer để lấy access token có role `CUSTOMER` và lưu vào biến `customerAccessToken`.
+- Request `Login Admin` sử dụng `adminEmail` và `adminPassword` để lấy access token có role `ADMIN` và lưu vào biến `adminAccessToken`.
+- Request `Get Current User` sử dụng Admin access token để kiểm tra thông tin người dùng hiện tại.
+- Request `Customer Access Admin API` sử dụng Customer access token để kiểm tra rằng Customer không được phép truy cập Admin API và phải nhận `403 Forbidden`.
+- Các nhóm `Admin Categories`, `Admin Products` và `Cleanup` sử dụng Bearer Token lấy từ biến `adminAccessToken`.
 
-- Các requests thuộc nhóm `Admin Categories` và `Admin Products` hiện trả về `401 Unauthorized` do yêu cầu xác thực.
-- Các requests thuộc nhóm `Cleanup` cũng yêu cầu xác thực và hiện trả về `401 Unauthorized`.
-- Đây là hành vi dự kiến trong phạm vi PR hiện tại, không phải lỗi của Postman Collection. Các requests và test scripts vẫn được giữ nguyên để sử dụng sau khi JWT authentication được tích hợp trong PR tiếp theo.
+Khi chạy riêng một request yêu cầu xác thực, cần bảo đảm Environment đã có access token hợp lệ và request sử dụng đúng loại tài khoản.
 
 Các requests có sử dụng environment variables để lưu và tái sử dụng những ID cần thiết, chẳng hạn `categoryId` và `productId`. Vì vậy, cần chạy toàn bộ Collection theo thứ tự mặc định để bảo đảm các requests phụ thuộc dữ liệu được thực hiện đúng.
 
@@ -322,10 +346,16 @@ com.miniecommerce.backend/
 │   ├── controller/
 │   │   └── AuthController.java
 │   ├── dto/
+│   │   ├── AuthUserResponse.java
+│   │   ├── LoginRequest.java
+│   │   ├── LoginResponse.java
 │   │   ├── RegisterRequest.java
 │   │   └── RegisterResponse.java
 │   ├── service/
-│   │   └── AuthService.java
+│   │   ├── AuthService.java
+│   │   ├── CustomUserDetails.java
+│   │   ├── CustomUserDetailsService.java
+│   │   └── JwtService.java
 │   └── validation/
 │       ├── PasswordByteLength.java
 │       └── PasswordByteLengthValidator.java
@@ -371,6 +401,8 @@ com.miniecommerce.backend/
 │   ├── CustomAccessDeniedHandler.java
 │   ├── CustomAuthenticationEntryPoint.java
 │   ├── DataInitializer.java
+│   ├── JwtConfig.java
+│   ├── JwtProperties.java
 │   ├── PasswordEncoderConfig.java
 │   └── SecurityConfig.java
 │
@@ -448,26 +480,73 @@ Do đó, cần thực thi `database/schema.sql` trước khi chạy ứng dụng
 
 ## 11. Bảo mật API
 
-Backend đã tích hợp Spring Security với cấu hình stateless, sử dụng CORS và tắt CSRF, Form Login, HTTP Basic Authentication.
+Backend sử dụng Spring Security với cấu hình stateless, tích hợp JWT thông qua OAuth2 Resource Server và Nimbus JOSE + JWT.
 
-Các endpoint được cho phép truy cập công khai:
+Cấu hình bảo mật sử dụng thuật toán HS256. Access token được ký bằng secret cấu hình qua biến môi trường `JWT_SECRET`. Token có thời hạn 3600 giây (1 giờ).
+
+Thông tin role được lưu trong JWT claim `role`. Claim `sub` chứa ID của User tương ứng. Spring Security sử dụng thông tin này để xác thực và phân quyền request.
+
+### 11.1. Authentication
+
+Các endpoint thuộc nhóm Authentication:
+
+| Method | Endpoint | Quyền truy cập |
+|---|---|---|
+| `POST` | `/api/auth/register` | Công khai |
+| `POST` | `/api/auth/login` | Công khai |
+| `GET` | `/api/auth/me` | Yêu cầu JWT hợp lệ (`CUSTOMER` hoặc `ADMIN`) |
+
+Khi đăng nhập thành công, Backend trả về:
+
+- `accessToken`: JWT access token.
+- `tokenType`: `Bearer`.
+- `expiresIn`: thời hạn token tính bằng giây.
+- `user`: thông tin người dùng gồm `id`, `email` và `role`.
+
+Không trả về password hoặc password hash trong response.
+
+Đối với các API yêu cầu xác thực, Client gửi JWT trong HTTP header:
+
+```http
+Authorization: Bearer <access-token>
+```
+
+### 11.2. Authorization
+
+Các endpoint công khai:
 
 - `POST /api/auth/register`
+- `POST /api/auth/login`
 - `GET /api/categories`
 - `GET /api/categories/**`
 - `GET /api/products`
 - `GET /api/products/**`
 
-Các request không thuộc danh sách endpoint công khai đều yêu cầu xác thực. Khi request chưa được xác thực, Backend trả về `401 Unauthorized` theo định dạng `ApiResponse`.
+Các endpoint yêu cầu xác thực và phân quyền:
 
-Các endpoint quản trị hiện được bảo vệ bởi Spring Security:
+| Endpoint | Quyền truy cập |
+|---|---|
+| `GET /api/auth/me` | `CUSTOMER`, `ADMIN` |
+| `/api/admin/**` | Chỉ `ADMIN` |
+| `/api/cart/**` | Chỉ `CUSTOMER` |
+| `/api/orders/**` | Chỉ `CUSTOMER` |
 
-- `/api/admin/categories/**`
-- `/api/admin/products/**`
+Backend sử dụng role của User trong JWT để kiểm tra quyền truy cập. Các thao tác liên quan đến Cart và Order còn phải kiểm tra quyền sở hữu dữ liệu ở tầng service.
 
-**Lưu ý:** PR hiện tại mới tích hợp cơ chế bảo vệ request của Spring Security, chưa triển khai JWT và luồng đăng nhập để xác thực người dùng. Vì vậy, các Admin API hiện tạm thời không thể được truy cập từ client và sẽ trả về `401 Unauthorized`. Việc tích hợp JWT và hoàn thiện luồng xác thực sẽ được thực hiện trong PR tiếp theo.
+### 11.3. Xử lý lỗi xác thực và phân quyền
 
-Các lỗi xác thực và từ chối truy cập được xử lý thông qua `CustomAuthenticationEntryPoint` và `CustomAccessDeniedHandler`, trả về response JSON thống nhất với cấu trúc `ApiResponse`.
+Backend trả về response JSON theo cấu trúc `ApiResponse` khi xảy ra lỗi bảo mật.
+
+- `401 Unauthorized`: request chưa cung cấp thông tin xác thực hợp lệ, chẳng hạn thiếu Bearer Token, JWT không hợp lệ hoặc token đã hết hạn.
+- `403 Forbidden`: người dùng đã được xác thực nhưng không có quyền truy cập endpoint, chẳng hạn Customer truy cập Admin API hoặc Admin truy cập endpoint chỉ dành cho Customer.
+
+Các lỗi xác thực và từ chối truy cập được xử lý thông qua `CustomAuthenticationEntryPoint` và `CustomAccessDeniedHandler`, bảo đảm response JSON thống nhất với cấu trúc `ApiResponse`.
+
+**Lưu ý đối với Client/Frontend:**
+
+- Các endpoint công khai vẫn có thể trả về `401 Unauthorized` nếu Client gửi kèm Bearer Token không hợp lệ hoặc đã hết hạn. Vì vậy, Client chỉ nên gửi Authorization header khi có access token còn hiệu lực.
+- Khi nhận `401 Unauthorized` do access token không hợp lệ hoặc hết hạn, Client cần xóa access token đang lưu và chuyển Authentication State về trạng thái chưa đăng nhập (Guest/logged-out).
+- Không tiếp tục sử dụng hoặc tự động gửi lại request với access token đã bị từ chối.
 
 ## 12. Lưu ý bảo mật
 
