@@ -118,6 +118,8 @@ public class CartService {
             cartItemRepository.save(newCartItem);
         }
 
+        cart.markUpdated();
+
         return createMutationResponse(product, newQuantity);
     }
 
@@ -136,6 +138,8 @@ public class CartService {
 
         cartItem.setQuantity(request.quantity());
 
+        cart.markUpdated();
+
         return createMutationResponse(product, request.quantity());
     }
 
@@ -144,6 +148,8 @@ public class CartService {
         CartItem cartItem = findCartItem(cart.getId(), productId);
 
         cartItemRepository.delete(cartItem);
+
+        cart.markUpdated();
     }
 
     private Cart getOrCreateCart(Long customerId) {

@@ -143,6 +143,8 @@ class CartServiceTest {
         assertEquals(3, response.quantity());
         assertEquals(new BigDecimal("75.00"), response.subtotal());
 
+        assertNotNull(cart.getUpdatedAt());
+
         verify(cartItemRepository).save(argThat(cartItem ->
                 cartItem.getCart() == cart
                         && cartItem.getProduct() == product
@@ -178,6 +180,8 @@ class CartServiceTest {
         assertEquals(5, existingCartItem.getQuantity());
         assertEquals(5, response.quantity());
         assertEquals(new BigDecimal("125.00"), response.subtotal());
+
+        assertNotNull(cart.getUpdatedAt());
 
         verify(cartItemRepository, never()).save(any(CartItem.class));
     }
@@ -298,6 +302,8 @@ class CartServiceTest {
         assertEquals(4, cartItem.getQuantity());
         assertEquals(4, response.quantity());
         assertEquals(new BigDecimal("80.00"), response.subtotal());
+
+        assertNotNull(cart.getUpdatedAt());
     }
 
     @Test
@@ -351,6 +357,8 @@ class CartServiceTest {
         assertDoesNotThrow(() ->
                 cartService.removeCartItem(CUSTOMER_ID, PRODUCT_ID)
         );
+
+        assertNotNull(cart.getUpdatedAt());
 
         verify(cartItemRepository).delete(cartItem);
     }
