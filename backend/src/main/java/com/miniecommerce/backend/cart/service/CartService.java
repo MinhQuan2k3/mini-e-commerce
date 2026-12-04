@@ -48,7 +48,7 @@ public class CartService {
 
     public CartResponse getCart(Long customerId) {
         Cart cart = getOrCreateCart(customerId);
-        List<CartItem> cartItems = cartItemRepository.findAllByCartId(cart.getId());
+        List<CartItem> cartItems = cartItemRepository.findAllByCartIdOrderByIdAsc(cart.getId());
 
         List<CartItemResponse> itemResponses = new ArrayList<>();
         BigDecimal totalAmount = BigDecimal.ZERO;

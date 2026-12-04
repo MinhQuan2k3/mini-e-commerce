@@ -151,11 +151,11 @@ class CartControllerIntegrationTest {
 
         assertEquals(
                 1,
-                cartItemRepository.findAllByCartId(cart.getId()).size()
+                cartItemRepository.findAllByCartIdOrderByIdAsc(cart.getId()).size()
         );
         assertEquals(
                 5,
-                cartItemRepository.findAllByCartId(cart.getId())
+                cartItemRepository.findAllByCartIdOrderByIdAsc(cart.getId())
                         .get(0)
                         .getQuantity()
         );
@@ -189,7 +189,7 @@ class CartControllerIntegrationTest {
 
         assertEquals(
                 4,
-                cartItemRepository.findAllByCartId(cart.getId())
+                cartItemRepository.findAllByCartIdOrderByIdAsc(cart.getId())
                         .get(0)
                         .getQuantity()
         );
@@ -277,7 +277,7 @@ class CartControllerIntegrationTest {
 
         assertEquals(
                 0,
-                cartItemRepository.findAllByCartId(cart.getId()).size()
+                cartItemRepository.findAllByCartIdOrderByIdAsc(cart.getId()).size()
         );
     }
 

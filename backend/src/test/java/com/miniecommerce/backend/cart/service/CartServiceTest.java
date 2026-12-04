@@ -75,7 +75,7 @@ class CartServiceTest {
 
         when(cartRepository.findByCustomerId(CUSTOMER_ID))
                 .thenReturn(Optional.of(cart));
-        when(cartItemRepository.findAllByCartId(CART_ID))
+        when(cartItemRepository.findAllByCartIdOrderByIdAsc(CART_ID))
                 .thenReturn(List.of(cartItem));
 
         CartResponse response = cartService.getCart(CUSTOMER_ID);
@@ -86,7 +86,7 @@ class CartServiceTest {
         assertTrue(response.checkoutAllowed());
 
         verify(cartRepository).findByCustomerId(CUSTOMER_ID);
-        verify(cartItemRepository).findAllByCartId(CART_ID);
+        verify(cartItemRepository).findAllByCartIdOrderByIdAsc(CART_ID);
         verifyNoInteractions(userRepository);
     }
 
@@ -102,7 +102,7 @@ class CartServiceTest {
                     setId(savedCart, CART_ID);
                     return savedCart;
                 });
-        when(cartItemRepository.findAllByCartId(CART_ID))
+        when(cartItemRepository.findAllByCartIdOrderByIdAsc(CART_ID))
                 .thenReturn(List.of());
 
         CartResponse response = cartService.getCart(CUSTOMER_ID);
@@ -419,7 +419,7 @@ class CartServiceTest {
 
         when(cartRepository.findByCustomerId(CUSTOMER_ID))
                 .thenReturn(Optional.of(cart));
-        when(cartItemRepository.findAllByCartId(CART_ID))
+        when(cartItemRepository.findAllByCartIdOrderByIdAsc(CART_ID))
                 .thenReturn(cartItems);
 
         CartResponse response = cartService.getCart(CUSTOMER_ID);
@@ -469,7 +469,7 @@ class CartServiceTest {
 
         when(cartRepository.findByCustomerId(CUSTOMER_ID))
                 .thenReturn(Optional.of(cart));
-        when(cartItemRepository.findAllByCartId(CART_ID))
+        when(cartItemRepository.findAllByCartIdOrderByIdAsc(CART_ID))
                 .thenReturn(List.of(
                         new CartItem(cart, firstProduct, 2),
                         new CartItem(cart, secondProduct, 3)
