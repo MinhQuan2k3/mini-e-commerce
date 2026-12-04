@@ -65,6 +65,10 @@ public class Cart {
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
+
+    public void markUpdated() {
+        this.updatedAt = LocalDateTime.now();
+    }
 }
 
 /*

@@ -830,6 +830,15 @@ CUSTOMER
 | `productId` | Long | Yes | Product phải tồn tại và ACTIVE |
 | `quantity` | Integer | Yes | Lớn hơn 0, không vượt quá stock |
 
+### Business Rules
+
+- Nếu Product chưa tồn tại trong Cart, Backend tạo CartItem mới với quantity được yêu cầu.
+- Nếu Product đã tồn tại trong Cart, Backend cộng quantity được yêu cầu vào quantity hiện tại của CartItem (D-13).
+- Backend phải kiểm tra tồn kho dựa trên tổng quantity sau khi cộng dồn.
+- Nếu tổng quantity vượt quá stock hiện tại, Backend trả về HTTP `409 Conflict` và không thay đổi quantity hiện tại của CartItem.
+- Product phải có trạng thái `ACTIVE` mới được thêm vào Cart.
+- Giá Product và subtotal được tính từ dữ liệu hiện tại trong Database; không nhận giá từ Client.
+
 ### Success Response
 
 **HTTP 200 OK**
@@ -2544,3 +2553,4 @@ api-specification.md
 | 2026-11-09 | D-08 | §12.3, §12.4 | Bổ sung Error Case HTTP 400 khi tạo hoặc cập nhật Product với Category đang INACTIVE. |
 | 2026-11-11 | G-04 | §6.1 | Bổ sung giới hạn mật khẩu tối đa 72 byte UTF-8 để tương thích với BCrypt. |
 | 2026-11-12 | G-11 | §8.2 | Bổ sung Error Case HTTP 404 khi Public API truy vấn Category đang INACTIVE; thống nhất hành vi với trường hợp không tìm thấy Category. |
+| 2026-12-03 | D-13 | §9.2 | Bổ sung quy tắc cộng dồn quantity khi thêm Product đã tồn tại trong Cart; kiểm tra tồn kho trên quantity sau cộng dồn và không thay đổi dữ liệu khi vượt stock. |
