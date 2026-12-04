@@ -587,7 +587,10 @@
                   "});",
                   "pm.test('Response indicates success', function () {",
                   "    pm.expect(pm.response.json().success).to.eql(true);",
-                  "});"
+                  "});",
+                  "pm.environment.set('productStock',",
+                  "    pm.response.json().data.stockQuantity",
+                  ");"
                 ]
               }
             }
@@ -793,6 +796,25 @@
           "name": "Add Same Product - Over Stock",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const productStock = Number(pm.environment.get('productStock'));",
+                  "const existingQuantity = 5;",
+                  "",
+                  "const overStockQuantity = productStock - existingQuantity + 1;",
+                  "",
+                  "pm.environment.set('overStockQuantity', overStockQuantity);",
+                  "",
+                  "pm.test('Over-stock quantity exceeds remaining stock', function () {",
+                  "    pm.expect(overStockQuantity + existingQuantity)",
+                  "        .to.be.above(productStock);",
+                  "});"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -830,7 +852,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{ \"productId\": {{productId}}, \"quantity\": 16 }"
+              "raw": "{ \"productId\": {{productId}}, \"quantity\": {{overStockQuantity}} }"
             }
           },
           "response": []
