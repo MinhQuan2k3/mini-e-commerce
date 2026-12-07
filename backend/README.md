@@ -296,7 +296,23 @@ Collection được tổ chức thành các nhóm:
 - Admin Categories
 - Public Categories
 - Admin Products
+- Cart
 - Cleanup
+
+**Mô tả nhóm Cart:**
+
+Nhóm `Cart` kiểm thử các nghiệp vụ giỏ hàng dành cho Customer, bao gồm:
+
+- Lấy thông tin Cart hiện tại.
+- Thêm Product vào Cart.
+- Tăng quantity khi thêm Product đã tồn tại trong Cart.
+- Kiểm tra trường hợp quantity vượt quá stock.
+- Xác minh Cart không bị thay đổi khi thao tác thêm Product thất bại.
+- Cập nhật quantity của CartItem.
+- Xóa CartItem.
+- Kiểm tra quyền truy cập Cart: Guest nhận `401 Unauthorized`, Admin nhận `403 Forbidden`.
+
+Các requests trong nhóm `Cart` sử dụng `customerAccessToken`, được tạo từ request `Login Customer`. Khi chạy toàn bộ Collection, cần giữ thứ tự mặc định để các requests sử dụng dữ liệu được tạo từ những bước trước.
 
 **Lưu ý về xác thực:**
 
@@ -361,12 +377,24 @@ com.miniecommerce.backend/
 │       └── PasswordByteLengthValidator.java
 │
 ├── cart/
+│   ├── controller/
+│   │   └── CartController.java
+│   ├── dto/
+│   │   ├── AddToCartRequest.java
+│   │   ├── CartItemMutationResponse.java
+│   │   ├── CartItemResponse.java
+│   │   ├── CartItemUnavailableReason.java
+│   │   ├── CartProductResponse.java
+│   │   ├── CartResponse.java
+│   │   └── UpdateCartItemRequest.java
 │   ├── entity/
 │   │   ├── Cart.java
 │   │   └── CartItem.java
-│   └── repository/
-│       ├── CartItemRepository.java
-│       └── CartRepository.java
+│   ├── repository/
+│   │   ├── CartItemRepository.java
+│   │   └── CartRepository.java
+│   └── service/
+│       └── CartService.java
 │
 ├── category/
 │   ├── controller/
