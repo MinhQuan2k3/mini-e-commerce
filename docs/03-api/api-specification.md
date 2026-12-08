@@ -1001,12 +1001,12 @@ Checkout bao gồm:
 
 | Field | Type | Required | Validation |
 |---|---|---:|---|
-| `recipientName` | String | Yes | Không rỗng |
-| `phone` | String | Yes | Định dạng số điện thoại hợp lệ |
-| `address` | String | Yes | Không rỗng |
-| `provinceCity` | String | Yes | Không rỗng |
-| `district` | String | Yes | Không rỗng |
-| `ward` | String | Yes | Không rỗng |
+| `recipientName` | String | Yes | Không rỗng, tối đa 150 ký tự |
+| `phone` | String | Yes | Chính xác 10 chữ số, bắt đầu bằng `0` |
+| `address` | String | Yes | Không rỗng, tối đa 500 ký tự |
+| `provinceCity` | String | Yes | Không rỗng, tối đa 100 ký tự |
+| `district` | String | Yes | Không rỗng, tối đa 100 ký tự |
+| `ward` | String | Yes | Không rỗng, tối đa 100 ký tự |
 
 ### Payment Behavior
 
@@ -1037,7 +1037,6 @@ paidAt = NULL
   "message": "Request successful",
   "data": {
     "id": 1001,
-    "customerId": 1,
     "totalAmount": 1700000.0,
     "recipientName": "Nguyen Minh Quan",
     "phone": "0912345678",
@@ -1075,17 +1074,24 @@ paidAt = NULL
 | `409` | Không đủ tồn kho |
 | `500` | Transaction thất bại |
 
+
 ### Transaction Rule
 
-Nếu bất kỳ bước nào trong Checkout thất bại:
+Toàn bộ quá trình Checkout phải được thực hiện trong một database transaction.
 
-```text
-Không tạo Order hoàn chỉnh
-Không trừ stock
-Không xóa CartItem
-```
+Nếu bất kỳ bước nào trong Checkout thất bại, toàn bộ thay đổi trong transaction phải được rollback, bao gồm:
 
-Toàn bộ transaction phải được rollback.
+- Các thao tác trừ tồn kho đã thực hiện thành công trước đó.
+- Việc tạo Order và OrderItem (nếu đã phát sinh).
+- Các thay đổi liên quan đến dữ liệu Checkout.
+
+Sau khi rollback:
+
+- Tồn kho của tất cả Product phải giữ nguyên như trước Checkout.
+- Không phát sinh Order hoặc OrderItem chưa hoàn chỉnh.
+- CartItem phải được giữ lại để Customer có thể thử Checkout lại.
+
+Chỉ xóa CartItem sau khi việc trừ tồn kho và lưu Order, OrderItem thành công.
 
 ---
 
