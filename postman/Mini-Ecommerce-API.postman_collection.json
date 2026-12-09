@@ -1792,6 +1792,56 @@
           "response": []
         },
         {
+          "name": "Prepare Cart For Insufficient Stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Cart is prepared with quantity 2\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.success).to.eql(true);",
+                  "    pm.expect(Number(response.data.productId)).to.eql(",
+                  "        Number(pm.environment.get(\"productId\"))",
+                  "    );",
+                  "    pm.expect(response.data.quantity).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"productId\": {{productId}},\r\n    \"quantity\": 2\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cart/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Set Product Stock - 1",
           "event": [
             {
@@ -1854,56 +1904,6 @@
                 "admin",
                 "products",
                 "{{productId}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Prepare Cart For Insufficient Stock",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status is 200 OK\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"Cart is prepared with quantity 2\", function () {",
-                  "    const response = pm.response.json();",
-                  "",
-                  "    pm.expect(response.success).to.eql(true);",
-                  "    pm.expect(Number(response.data.productId)).to.eql(",
-                  "        Number(pm.environment.get(\"productId\"))",
-                  "    );",
-                  "    pm.expect(response.data.quantity).to.eql(2);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"productId\": {{productId}},\r\n    \"quantity\": 2\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/cart/items",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "cart",
-                "items"
               ]
             }
           },
