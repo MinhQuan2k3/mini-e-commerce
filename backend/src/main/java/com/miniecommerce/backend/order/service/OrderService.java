@@ -89,6 +89,7 @@ public class OrderService {
 
         // Remove cart items only after all inventory deductions succeed.
         cartItemRepository.deleteAll(cartItems);
+        cart.markUpdated();
 
         return CheckoutResponse.from(savedOrder, savedOrderItems);
     }
