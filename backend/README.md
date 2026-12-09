@@ -297,6 +297,7 @@ Collection được tổ chức thành các nhóm:
 - Public Categories
 - Admin Products
 - Cart
+- Orders
 - Cleanup
 
 **Mô tả nhóm Cart:**
@@ -435,14 +436,21 @@ com.miniecommerce.backend/
 │   └── SecurityConfig.java
 │
 ├── order/
+│   ├── controller/
+│   │   └── OrderController.java
+│   ├── dto/
+│   │   ├── CheckoutRequest.java
+│   │   └── CheckoutResponse.java
 │   ├── entity/
 │   │   ├── Order.java
 │   │   ├── OrderItem.java
 │   │   ├── OrderStatus.java
 │   │   └── PaymentStatus.java
-│   └── repository/
-│       ├── OrderItemRepository.java
-│       └── OrderRepository.java
+│   ├── repository/
+│   │   ├── OrderItemRepository.java
+│   │   └── OrderRepository.java
+│   └── service/
+│       └── OrderService.java
 │
 ├── product/
 │   ├── controller/
