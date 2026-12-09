@@ -1,6 +1,7 @@
 package com.miniecommerce.backend.product.repository;
 
 import com.miniecommerce.backend.product.entity.Product;
+import com.miniecommerce.backend.product.entity.ProductStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -17,12 +18,15 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
     @Modifying
     @Query("""
         UPDATE Product p
-        SET p.stockQuantity = p.stockQuantity - :quantity
+        SET p.stockQuantity = p.stockQuantity - :quantity,
+            p.updatedAt = CURRENT_TIMESTAMP
         WHERE p.id = :productId
+          AND p.status = :status
           AND p.stockQuantity >= :quantity
         """)
     int deductStock(
             @Param("productId") Long productId,
-            @Param("quantity") Integer quantity
+            @Param("quantity") Integer quantity,
+            @Param("status") ProductStatus status
     );
 }

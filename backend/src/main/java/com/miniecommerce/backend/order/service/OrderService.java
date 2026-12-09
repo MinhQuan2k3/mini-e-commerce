@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -105,12 +106,19 @@ public class OrderService {
     }
 
     private void deductInventory(List<CartItem> cartItems) {
-        for (CartItem cartItem : cartItems) {
+        List<CartItem> sortedCartItems = cartItems.stream()
+                .sorted(Comparator.comparing(
+                        cartItem -> cartItem.getProduct().getId()
+                ))
+                .toList();
+
+        for (CartItem cartItem : sortedCartItems) {
             Product product = cartItem.getProduct();
 
             int updatedRows = productRepository.deductStock(
                     product.getId(),
-                    cartItem.getQuantity()
+                    cartItem.getQuantity(),
+                    ProductStatus.ACTIVE
             );
 
             if (updatedRows == 0) {

@@ -32,6 +32,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class OrderServiceTest {
@@ -135,7 +136,11 @@ class OrderServiceTest {
                 cartItemRepository
         );
 
-        inOrder.verify(productRepository).deductStock(100L, 2);
+        inOrder.verify(productRepository).deductStock(
+                100L,
+                2,
+                ProductStatus.ACTIVE
+        );
         inOrder.verify(orderRepository).save(any(Order.class));
         inOrder.verify(orderItemRepository).saveAll(anyList());
         inOrder.verify(cartItemRepository).deleteAll(anyList());
@@ -276,7 +281,11 @@ class OrderServiceTest {
                 )
         );
 
-        verify(productRepository).deductStock(100L, 3);
+        verify(productRepository).deductStock(
+                100L,
+                3,
+                ProductStatus.ACTIVE
+        );
         verify(orderRepository, never()).save(any(Order.class));
         verifyNoInteractions(orderItemRepository);
         verify(cartItemRepository, never()).deleteAll(anyList());
@@ -370,25 +379,42 @@ class OrderServiceTest {
         );
 
         List<CartItem> cartItems = List.of(
-                new CartItem(cart, firstProduct, 2),
-                new CartItem(cart, secondProduct, 3)
+                new CartItem(cart, secondProduct, 3),
+                new CartItem(cart, firstProduct, 2)
         );
 
         mockCartWithItems(cartItems);
 
-        when(productRepository.deductStock(101L, 2))
-                .thenReturn(1);
+        when(productRepository.deductStock(
+                101L,
+                2,
+                ProductStatus.ACTIVE
+        )).thenReturn(1);
 
-        when(productRepository.deductStock(102L, 3))
-                .thenReturn(0);
+        when(productRepository.deductStock(
+                102L,
+                3,
+                ProductStatus.ACTIVE
+        )).thenReturn(0);
 
         assertThrows(
                 ConflictException.class,
                 () -> orderService.checkout(CUSTOMER_ID, checkoutRequest)
         );
 
-        verify(productRepository).deductStock(101L, 2);
-        verify(productRepository).deductStock(102L, 3);
+        InOrder inOrder = inOrder(productRepository);
+
+        inOrder.verify(productRepository).deductStock(
+                101L,
+                2,
+                ProductStatus.ACTIVE
+        );
+
+        inOrder.verify(productRepository).deductStock(
+                102L,
+                3,
+                ProductStatus.ACTIVE
+        );
 
         verify(orderRepository, never()).save(any(Order.class));
         verifyNoInteractions(orderItemRepository);
@@ -405,8 +431,11 @@ class OrderServiceTest {
     }
 
     private void mockOrderPersistence() {
-        when(productRepository.deductStock(anyLong(), anyInt()))
-                .thenReturn(1);
+        when(productRepository.deductStock(
+                anyLong(),
+                anyInt(),
+                eq(ProductStatus.ACTIVE)
+        )).thenReturn(1);
 
         when(orderRepository.save(any(Order.class)))
                 .thenAnswer(invocation -> {
