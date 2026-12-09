@@ -16,6 +16,8 @@ import com.miniecommerce.backend.order.repository.OrderRepository;
 import com.miniecommerce.backend.product.entity.Product;
 import com.miniecommerce.backend.product.entity.ProductStatus;
 import com.miniecommerce.backend.product.repository.ProductRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,7 @@ import java.util.List;
 @Service
 public class OrderService {
 
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
     private final CartRepository cartRepository;
     private final CartItemRepository cartItemRepository;
     private final OrderRepository orderRepository;
@@ -90,6 +93,13 @@ public class OrderService {
         // Remove cart items only after all inventory deductions succeed.
         cartItemRepository.deleteAll(cartItems);
         cart.markUpdated();
+
+        log.info(
+                "Order created: orderId={}, customerId={}, itemCount={}",
+                savedOrder.getId(),
+                customerId,
+                savedOrderItems.size()
+        );
 
         return CheckoutResponse.from(savedOrder, savedOrderItems);
     }
