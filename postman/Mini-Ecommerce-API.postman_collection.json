@@ -1,9 +1,11 @@
 {
   "info": {
-    "_postman_id": "mini-ecommerce-api-collection",
+    "_postman_id": "e2e32cfb-e31b-4ab1-880a-4f3cd81c6743",
     "name": "Mini E-commerce API",
     "description": "Postman collection for testing the Mini E-commerce backend APIs. Uses the Mini E-commerce - Local environment.\n\n**Authentication:**\n- Authentication endpoints support Customer registration and login.\n- Admin login and Customer login return JWT access tokens.\n- Access tokens are automatically saved to the active Postman environment.\n- Admin Categories, Admin Products, and Cleanup folders use the Admin Bearer Token.\n- Protected endpoints require a valid JWT.\n- Customer and Admin access permissions are tested separately.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60324934",
+    "_collection_link": "https://go.postman.co/collection/60324934-e2e32cfb-e31b-4ab1-880a-4f3cd81c6743?source=collection_link"
   },
   "item": [
     {
@@ -312,9 +314,25 @@
                   "pm.test('Status is 200 OK', function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test('Response indicates success', function () {",
-                  "    pm.expect(pm.response.json().success).to.eql(true);",
-                  "});"
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Category is updated successfully', function () {",
+                  "    pm.expect(response.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('Updated Category matches the target', function () {",
+                  "    pm.expect(response.data.id).to.eql(",
+                  "        Number(pm.environment.get('categoryId'))",
+                  "    );",
+                  "",
+                  "    pm.expect(response.data.name).to.include(",
+                  "        'Postman Updated Category'",
+                  "    );",
+                  "",
+                  "    pm.expect(response.data.status).to.eql('ACTIVE');",
+                  "});",
+                  ""
                 ]
               }
             }
@@ -329,7 +347,12 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Postman Updated Category {{$timestamp}}\",\n  \"description\": \"Category updated by Postman collection\",\n  \"status\": \"ACTIVE\"\n}"
+              "raw": "{\n  \"name\": \"Postman Updated Category {{$timestamp}}\",\n  \"description\": \"Category updated by Postman collection\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/admin/categories/{{categoryId}}",
@@ -369,12 +392,48 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "",
                   "pm.test('Status is 200 OK', function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
                   "pm.test('Response indicates success', function () {",
-                  "    pm.expect(pm.response.json().success).to.eql(true);",
-                  "});"
+                  "    pm.expect(response.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('Response contains a valid category list', function () {",
+                  "    pm.expect(response.data).to.be.an('array');",
+                  "",
+                  "    response.data.forEach(function (category) {",
+                  "        pm.expect(category).to.have.property('id');",
+                  "        pm.expect(category.id).to.be.a('number');",
+                  "",
+                  "        pm.expect(category).to.have.property('name');",
+                  "        pm.expect(category.name).to.be.a('string').and.not.empty;",
+                  "",
+                  "        pm.expect(category).to.have.property('description');",
+                  "",
+                  "        pm.expect(category.status).to.be.oneOf([",
+                  "            'ACTIVE',",
+                  "            'INACTIVE'",
+                  "        ]);",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test('Created Category is present in the list', function () {",
+                  "    const categoryId = Number(",
+                  "        pm.environment.get('categoryId')",
+                  "    );",
+                  "",
+                  "    const category = response.data.find(function (item) {",
+                  "        return item.id === categoryId;",
+                  "    });",
+                  "",
+                  "    pm.expect(category).to.exist;",
+                  "});",
+                  ""
                 ]
               }
             }
@@ -446,12 +505,45 @@
                   "pm.test('Status is 200 OK', function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test('Response contains paginated product data', function () {",
-                  "    const response = pm.response.json();",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Response indicates success', function () {",
                   "    pm.expect(response.success).to.eql(true);",
-                  "    pm.expect(response.data).to.have.property('content');",
-                  "    pm.expect(response.data).to.have.property('totalElements');",
-                  "});"
+                  "    pm.expect(response.message).to.eql('Products retrieved successfully');",
+                  "});",
+                  "",
+                  "pm.test('Response contains valid pagination data', function () {",
+                  "    pm.expect(response.data).to.be.an('object');",
+                  "",
+                  "    pm.expect(response.data.content).to.be.an('array');",
+                  "    pm.expect(response.data.page).to.be.a('number');",
+                  "    pm.expect(response.data.size).to.be.a('number');",
+                  "    pm.expect(response.data.totalElements).to.be.a('number');",
+                  "    pm.expect(response.data.totalPages).to.be.a('number');",
+                  "});",
+                  "",
+                  "pm.test('Pagination parameters match request', function () {",
+                  "    pm.expect(response.data.page).to.eql(0);",
+                  "    pm.expect(response.data.size).to.eql(10);",
+                  "});",
+                  "",
+                  "pm.test('Products contain valid fields', function () {",
+                  "    response.data.content.forEach(function (product) {",
+                  "        pm.expect(product.id).to.be.a('number');",
+                  "        pm.expect(product.sku).to.be.a('string').and.not.empty;",
+                  "        pm.expect(product.name).to.be.a('string').and.not.empty;",
+                  "        pm.expect(product.price).to.be.a('number');",
+                  "        pm.expect(product.stockQuantity).to.be.a('number');",
+                  "        pm.expect(product.categoryId).to.be.a('number');",
+                  "",
+                  "        pm.expect(product.status).to.be.oneOf([",
+                  "            'ACTIVE',",
+                  "            'INACTIVE'",
+                  "        ]);",
+                  "    });",
+                  "});",
+                  ""
                 ]
               }
             }
@@ -501,11 +593,40 @@
                   "pm.test('Status is 201 Created', function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
-                  "pm.test('Product is created and its ID is saved', function () {",
-                  "    const response = pm.response.json();",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Response indicates success', function () {",
                   "    pm.expect(response.success).to.eql(true);",
-                  "    pm.expect(response.data).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Created Product contains valid data', function () {",
+                  "    pm.expect(response.data).to.be.an('object');",
+                  "",
+                  "    pm.expect(response.data.id).to.be.a('number');",
+                  "    pm.expect(response.data.sku).to.be.a('string').and.not.empty;",
+                  "    pm.expect(response.data.name).to.eql('Postman Test Product');",
+                  "    pm.expect(response.data.price).to.eql(12990000);",
+                  "    pm.expect(response.data.stockQuantity).to.eql(20);",
+                  "    pm.expect(response.data.categoryId).to.eql(",
+                  "        Number(pm.environment.get('categoryId'))",
+                  "    );",
+                  "    pm.expect(response.data.status).to.eql('ACTIVE');",
+                  "});",
+                  "",
+                  "pm.test('Created Product ID and SKU are saved to environment', function () {",
                   "    pm.environment.set('productId', String(response.data.id));",
+                  "    pm.environment.set('productSku', response.data.sku);",
+                  "",
+                  "    pm.expect(pm.environment.get('productId'))",
+                  "        .to.eql(String(response.data.id));",
+                  "",
+                  "    pm.expect(pm.environment.get('productSku'))",
+                  "        .to.eql(response.data.sku);",
+                  "",
+                  "    console.log('Created Product ID:', response.data.id);",
+                  "    console.log('Saved productId:', pm.environment.get('productId'));",
+                  "    console.log('Saved productSku:', pm.environment.get('productSku'));",
                   "});"
                 ]
               }
@@ -521,7 +642,12 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"POSTMAN-{{$timestamp}}\",\n  \"name\": \"Postman Test Product\",\n  \"description\": \"Product created by Postman collection\",\n  \"price\": 12990000,\n  \"stockQuantity\": 20,\n  \"imageUrl\": \"https://example.com/images/product.jpg\",\n  \"categoryId\": {{categoryId}},\n  \"status\": \"ACTIVE\"\n}"
+              "raw": "{\n  \"sku\": \"POSTMAN-{{$timestamp}}\",\n  \"name\": \"Postman Test Product\",\n  \"description\": \"Product created by Postman collection\",\n  \"price\": 12990000,\n  \"stockQuantity\": 20,\n  \"imageUrl\": \"https://example.com/images/product.jpg\",\n  \"categoryId\": {{categoryId}},\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/admin/products",
@@ -547,12 +673,31 @@
                   "pm.test('Status is 200 OK', function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test('Response contains the requested product', function () {",
-                  "    const response = pm.response.json();",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Response indicates success', function () {",
                   "    pm.expect(response.success).to.eql(true);",
-                  "    pm.expect(String(response.data.id)).to.eql(pm.environment.get('productId'));",
+                  "});",
+                  "",
+                  "pm.test('Response contains the requested product', function () {",
+                  "    pm.expect(String(response.data.id))",
+                  "        .to.eql(pm.environment.get('productId'));",
+                  "",
                   "    pm.expect(response.data.category).to.have.property('id');",
-                  "});"
+                  "    pm.expect(response.data.category.id).to.eql(",
+                  "        Number(pm.environment.get('categoryId'))",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test('Product contains valid data', function () {",
+                  "    pm.expect(response.data.sku).to.be.a('string').and.not.empty;",
+                  "    pm.expect(response.data.name).to.eql('Postman Test Product');",
+                  "    pm.expect(response.data.price).to.eql(12990000);",
+                  "    pm.expect(response.data.stockQuantity).to.eql(20);",
+                  "    pm.expect(response.data.status).to.eql('ACTIVE');",
+                  "});",
+                  ""
                 ]
               }
             }
@@ -582,15 +727,37 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "",
                   "pm.test('Status is 200 OK', function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
                   "pm.test('Response indicates success', function () {",
-                  "    pm.expect(pm.response.json().success).to.eql(true);",
+                  "    pm.expect(response.success).to.eql(true);",
                   "});",
-                  "pm.environment.set('productStock',",
-                  "    pm.response.json().data.stockQuantity",
-                  ");"
+                  "",
+                  "pm.test('Updated product contains expected data', function () {",
+                  "    pm.expect(String(response.data.id))",
+                  "        .to.eql(pm.environment.get('productId'));",
+                  "",
+                  "    pm.expect(response.data.stockQuantity).to.eql(15);",
+                  "    pm.expect(response.data.status).to.eql('ACTIVE');",
+                  "});",
+                  "",
+                  "pm.test('Updated product stock is saved', function () {",
+                  "    pm.environment.set(",
+                  "        'productStock',",
+                  "        String(response.data.stockQuantity)",
+                  "    );",
+                  "",
+                  "    pm.expect(pm.environment.get('productStock')).to.eql('15');",
+                  "",
+                  "    console.log('Updated product stock:', response.data.stockQuantity);",
+                  "    console.log('Saved productStock:', pm.environment.get('productStock'));",
+                  "});",
+                  ""
                 ]
               }
             }
@@ -605,7 +772,12 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"POSTMAN-UPDATED-{{$timestamp}}\",\n  \"name\": \"Postman Updated Product\",\n  \"description\": \"Product updated by Postman collection\",\n  \"price\": 13990000,\n  \"stockQuantity\": 25,\n  \"imageUrl\": \"https://example.com/images/updated-product.jpg\",\n  \"categoryId\": {{categoryId}},\n  \"status\": \"ACTIVE\"\n}"
+              "raw": "{\n    \"sku\": \"{{productSku}}\",\n    \"name\": \"Postman Test Product\",\n    \"description\": \"Product created by Postman collection\",\n    \"price\": 12990000,\n    \"stockQuantity\": 15,\n    \"imageUrl\": \"https://example.com/images/product.jpg\",\n    \"categoryId\": {{categoryId}},\n    \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/admin/products/{{productId}}",
@@ -636,16 +808,6 @@
     },
     {
       "name": "Cart",
-      "auth": {
-        "type": "bearer",
-        "bearer": [
-          {
-            "key": "token",
-            "value": "{{customerAccessToken}}",
-            "type": "string"
-          }
-        ]
-      },
       "item": [
         {
           "name": "Get Cart",
@@ -655,20 +817,50 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "",
                   "pm.test(\"Status is 200 OK\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
                   "",
-                  "pm.test(\"Cart response has the expected structure\", function () {",
-                  "    const response = pm.response.json();",
+                  "const response = pm.response.json();",
                   "",
+                  "pm.test(\"Response indicates success\", function () {",
                   "    pm.expect(response.success).to.eql(true);",
-                  "    pm.expect(response.data).to.have.property(\"id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Cart response has the expected structure\", function () {",
+                  "    pm.expect(response.data.id).to.be.a(\"number\");",
                   "    pm.expect(response.data.items).to.be.an(\"array\");",
-                  "    pm.expect(response.data).to.have.property(\"totalAmount\");",
-                  "    pm.expect(response.data).to.have.property(\"checkoutAllowed\");",
+                  "    pm.expect(response.data.totalAmount).to.be.a(\"number\");",
+                  "    pm.expect(response.data.checkoutAllowed).to.be.a(\"boolean\");",
                   "    pm.expect(response.data).to.have.property(\"updatedAt\");",
-                  "});"
+                  "});",
+                  "",
+                  "pm.test(\"Cart items contain valid product data\", function () {",
+                  "    response.data.items.forEach(function (item) {",
+                  "        pm.expect(item.product).to.be.an(\"object\");",
+                  "        pm.expect(item.product.id).to.be.a(\"number\");",
+                  "        pm.expect(item.quantity).to.be.a(\"number\");",
+                  "    });",
+                  "});",
+                  "",
+                  "const productId = Number(pm.environment.get(\"productId\"));",
+                  "",
+                  "const existingItem = response.data.items.find(function (item) {",
+                  "    return Number(item.product.id) === productId;",
+                  "});",
+                  "",
+                  "pm.environment.set(",
+                  "    \"cartItemExists\",",
+                  "    existingItem ? \"true\" : \"false\"",
+                  ");",
+                  "",
+                  "pm.test(\"Target product presence is recorded\", function () {",
+                  "    pm.expect(",
+                  "        pm.environment.get(\"cartItemExists\")",
+                  "    ).to.be.oneOf([\"true\", \"false\"]);",
+                  "});",
+                  ""
                 ]
               }
             }
@@ -684,10 +876,71 @@
               "path": [
                 "cart"
               ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset CartItem Before Tests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204 No Content\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body is empty\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});",
+                  "",
+                  "if (pm.response.code === 204) {",
+                  "    pm.environment.set(\"cartItemExists\", \"false\");",
+                  "",
+                  "    console.log(\"Target CartItem deleted. cartItemExists = false.\");",
+                  "}"
+                ]
+              }
             },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cartItemExists = pm.environment.get(\"cartItemExists\");",
+                  "",
+                  "if (cartItemExists !== \"true\") {",
+                  "    console.log(\"No target CartItem found. Skipping Reset CartItem Before Tests.\");",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": ""
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cart/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "items",
+                "{{productId}}"
+              ]
             }
           },
           "response": []
@@ -700,19 +953,33 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "",
                   "pm.test(\"Status is 200 OK\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
                   "",
-                  "pm.test(\"Product is added with quantity 2\", function () {",
-                  "    const response = pm.response.json();",
+                  "const response = pm.response.json();",
                   "",
+                  "pm.test(\"Response indicates success\", function () {",
                   "    pm.expect(response.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Product is added with quantity 2\", function () {",
+                  "    pm.expect(response.data).to.be.an(\"object\");",
+                  "",
                   "    pm.expect(Number(response.data.productId)).to.eql(",
                   "        Number(pm.environment.get(\"productId\"))",
                   "    );",
+                  "",
                   "    pm.expect(response.data.quantity).to.eql(2);",
-                  "});"
+                  "});",
+                  "",
+                  "pm.test(\"CartItem existence is recorded\", function () {",
+                  "    pm.environment.set(\"cartItemExists\", \"true\");",
+                  "",
+                  "    pm.expect(pm.environment.get(\"cartItemExists\")).to.eql(\"true\");",
+                  "});",
+                  ""
                 ]
               }
             }
@@ -725,6 +992,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"productId\": {{productId}}, \"quantity\": 2 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cart/items",
               "host": [
@@ -734,10 +1010,6 @@
                 "cart",
                 "items"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{ \"productId\": {{productId}}, \"quantity\": 2 }"
             }
           },
           "response": []
@@ -775,6 +1047,10 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"productId\": {{productId}}, \"quantity\": 3 }"
+            },
             "url": {
               "raw": "{{baseUrl}}/cart/items",
               "host": [
@@ -784,10 +1060,6 @@
                 "cart",
                 "items"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{ \"productId\": {{productId}}, \"quantity\": 3 }"
             }
           },
           "response": []
@@ -796,28 +1068,8 @@
           "name": "Add Same Product - Over Stock",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const productStock = Number(pm.environment.get('productStock'));",
-                  "const existingQuantity = 5;",
-                  "",
-                  "const overStockQuantity = productStock - existingQuantity + 1;",
-                  "",
-                  "pm.environment.set('overStockQuantity', overStockQuantity);",
-                  "",
-                  "pm.test('Over-stock quantity exceeds remaining stock', function () {",
-                  "    pm.expect(overStockQuantity + existingQuantity)",
-                  "        .to.be.above(productStock);",
-                  "});"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
-                "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 409 Conflict\", function () {",
                   "    pm.response.to.have.status(409);",
@@ -828,7 +1080,31 @@
                   "",
                   "    pm.expect(response.success).to.eql(false);",
                   "});"
-                ]
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const productStock = Number(pm.environment.get('productStock'));\r",
+                  "const existingQuantity = 5;\r",
+                  "\r",
+                  "const overStockQuantity = productStock - existingQuantity + 1;\r",
+                  "\r",
+                  "pm.environment.set('overStockQuantity', overStockQuantity);\r",
+                  "\r",
+                  "pm.test('Over-stock quantity exceeds remaining stock', function () {\r",
+                  "    pm.expect(overStockQuantity + existingQuantity)\r",
+                  "        .to.be.above(productStock);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             }
           ],
@@ -840,6 +1116,10 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"productId\": {{productId}},\r\n    \"quantity\": {{overStockQuantity}}\r\n}"
+            },
             "url": {
               "raw": "{{baseUrl}}/cart/items",
               "host": [
@@ -849,10 +1129,6 @@
                 "cart",
                 "items"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{ \"productId\": {{productId}}, \"quantity\": {{overStockQuantity}} }"
             }
           },
           "response": []
@@ -869,17 +1145,31 @@
                   "    pm.response.to.have.status(200);",
                   "});",
                   "",
+                  "const response = pm.response.json();",
+                  "const productId = Number(pm.environment.get(\"productId\"));",
+                  "",
+                  "const item = response.data.items.find(function (entry) {",
+                  "    return Number(entry.product.id) === productId;",
+                  "});",
+                  "",
                   "pm.test(\"Existing quantity remains unchanged after 409\", function () {",
-                  "    const response = pm.response.json();",
-                  "    const productId = Number(pm.environment.get(\"productId\"));",
-                  "",
-                  "    const item = response.data.items.find(function (entry) {",
-                  "        return Number(entry.product.id) === productId;",
-                  "    });",
-                  "",
                   "    pm.expect(item, \"CartItem should still exist\").to.exist;",
-                  "    pm.expect(item.quantity).to.eql(5);",
-                  "});"
+                  "",
+                  "    if (item) {",
+                  "        pm.expect(item.quantity).to.eql(5);",
+                  "    }",
+                  "});",
+                  "",
+                  "// Synchronize CartItem presence for subsequent requests.",
+                  "pm.environment.set(",
+                  "    \"cartItemExists\",",
+                  "    item ? \"true\" : \"false\"",
+                  ");",
+                  "",
+                  "console.log(",
+                  "    \"Updated cartItemExists:\",",
+                  "    pm.environment.get(\"cartItemExists\")",
+                  ");"
                 ]
               }
             }
@@ -895,10 +1185,6 @@
               "path": [
                 "cart"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": ""
             }
           },
           "response": []
@@ -936,6 +1222,10 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"quantity\": 4 }"
+            },
             "url": {
               "raw": "{{baseUrl}}/cart/items/{{productId}}",
               "host": [
@@ -946,10 +1236,6 @@
                 "items",
                 "{{productId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{ \"quantity\": 4 }"
             }
           },
           "response": []
@@ -968,7 +1254,28 @@
                   "",
                   "pm.test(\"Response body is empty\", function () {",
                   "    pm.expect(pm.response.text()).to.eql(\"\");",
-                  "});"
+                  "});",
+                  "",
+                  "if (pm.response.code === 204) {",
+                  "    pm.environment.set(\"cartItemExists\", \"false\");",
+                  "    console.log(\"Target CartItem deleted. cartItemExists = false.\");",
+                  "}",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cartItemExists = pm.environment.get(\"cartItemExists\");",
+                  "",
+                  "if (cartItemExists !== \"true\") {",
+                  "    console.log(\"No target CartItem found. Skipping Delete CartItem.\");",
+                  "    pm.execution.skipRequest();",
+                  "}",
+                  ""
                 ]
               }
             }
@@ -976,6 +1283,15 @@
           "request": {
             "method": "DELETE",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/cart/items/{{productId}}",
               "host": [
@@ -986,10 +1302,6 @@
                 "items",
                 "{{productId}}"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": ""
             }
           },
           "response": []
@@ -1031,10 +1343,6 @@
               "path": [
                 "cart"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": ""
             }
           },
           "response": []
@@ -1055,6 +1363,9 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "header": [],
             "url": {
@@ -1065,13 +1376,6 @@
               "path": [
                 "cart"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
-            "auth": {
-              "type": "noauth"
             }
           },
           "response": []
@@ -1092,6 +1396,16 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "GET",
             "header": [],
             "url": {
@@ -1102,11 +1416,347 @@
               "path": [
                 "cart"
               ]
-            },
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{customerAccessToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Prepare Cart For Checkout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Cart is prepared for checkout\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.success).to.eql(true);",
+                  "    pm.expect(Number(response.data.productId)).to.eql(",
+                  "        Number(pm.environment.get(\"productId\"))",
+                  "    );",
+                  "    pm.expect(response.data.quantity).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": ""
+              "raw": "{\r\n    \"productId\": {{productId}},\r\n    \"quantity\": 2\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
+            "url": {
+              "raw": "{{baseUrl}}/cart/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"Status is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates successful checkout\", function () {",
+                  "    const json = pm.response.json();",
+                  "",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.message).to.eql(\"Order created successfully\");",
+                  "    pm.expect(json.data).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"Order has correct initial status\", function () {",
+                  "    const data = pm.response.json().data;",
+                  "",
+                  "    pm.expect(data.orderStatus).to.eql(\"PENDING\");",
+                  "    pm.expect(data.paymentStatus).to.eql(\"UNPAID\");",
+                  "    pm.expect(",
+                  "        data.paidAt === null || typeof data.paidAt === \"undefined\"",
+                  "    ).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Order contains valid items and totals\", function () {",
+                  "    const data = pm.response.json().data;",
+                  "",
+                  "    pm.expect(data.id).to.be.a(\"number\");",
+                  "    pm.expect(data.totalAmount).to.be.a(\"number\");",
+                  "    pm.expect(data.totalAmount).to.be.above(0);",
+                  "    pm.expect(data.items).to.be.an(\"array\").that.is.not.empty;",
+                  "",
+                  "    data.items.forEach(function (item) {",
+                  "        pm.expect(item.productId).to.be.a(\"number\");",
+                  "        pm.expect(item.productNameSnapshot).to.be.a(\"string\").and.not.empty;",
+                  "        pm.expect(item.skuSnapshot).to.be.a(\"string\").and.not.empty;",
+                  "        pm.expect(item.unitPrice).to.be.a(\"number\");",
+                  "        pm.expect(item.quantity).to.be.above(0);",
+                  "        pm.expect(item.itemTotal).to.be.a(\"number\");",
+                  "    });",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"recipientName\": \"Postman Test Customer\",\r\n    \"phone\": \"0912345678\",\r\n    \"address\": \"123 Nguyen Trai\",\r\n    \"provinceCity\": \"Ha Noi\",\r\n    \"district\": \"Thanh Xuan\",\r\n    \"ward\": \"Thanh Xuan Trung\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "checkout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout - Empty Cart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409 Conflict\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates empty cart\", function () {",
+                  "    const json = pm.response.json();",
+                  "",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.eql(\"Cart is empty\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response has errors array\", function () {",
+                  "    const json = pm.response.json();",
+                  "",
+                  "    pm.expect(json.errors).to.be.an(\"array\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"recipientName\": \"Postman Test Customer\",\r\n    \"phone\": \"0912345678\",\r\n    \"address\": \"123 Nguyen Trai\",\r\n    \"provinceCity\": \"Ha Noi\",\r\n    \"district\": \"Thanh Xuan\",\r\n    \"ward\": \"Thanh Xuan Trung\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "checkout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout - Invalid Phone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates validation failure\", function () {",
+                  "    const json = pm.response.json();",
+                  "",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response has errors array\", function () {",
+                  "    const json = pm.response.json();",
+                  "",
+                  "    pm.expect(json.errors).to.be.an(\"array\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"recipientName\": \"Postman Test Customer\",\r\n    \"phone\": \"12345\",\r\n    \"address\": \"123 Nguyen Trai\",\r\n    \"provinceCity\": \"Ha Noi\",\r\n    \"district\": \"Thanh Xuan\",\r\n    \"ward\": \"Thanh Xuan Trung\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "checkout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout - Guest Access",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Guest access is rejected\", function () {",
+                  "    const json = pm.response.json();",
+                  "",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has errors array\", function () {",
+                  "    const json = pm.response.json();",
+                  "",
+                  "    pm.expect(json.errors).to.be.an(\"array\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"recipientName\": \"Postman Test Customer\",\r\n    \"phone\": \"0912345678\",\r\n    \"address\": \"123 Nguyen Trai\",\r\n    \"provinceCity\": \"Ha Noi\",\r\n    \"district\": \"Thanh Xuan\",\r\n    \"ward\": \"Thanh Xuan Trung\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "checkout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout - Admin Access",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403 Forbidden\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Admin access is rejected\", function () {",
+                  "    const json = pm.response.json();",
+                  "",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.eql(\"Access denied\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response has errors array\", function () {",
+                  "    const json = pm.response.json();",
+                  "",
+                  "    pm.expect(json.errors).to.be.an(\"array\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -1116,9 +1766,560 @@
                   "type": "string"
                 }
               ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"recipientName\": \"Postman Test Customer\",\r\n    \"phone\": \"0912345678\",\r\n    \"address\": \"123 Nguyen Trai\",\r\n    \"provinceCity\": \"Ha Noi\",\r\n    \"district\": \"Thanh Xuan\",\r\n    \"ward\": \"Thanh Xuan Trung\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "checkout"
+              ]
             }
           },
           "response": []
+        },
+        {
+          "name": "Prepare Cart For Insufficient Stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Cart is prepared with quantity 2\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.success).to.eql(true);",
+                  "    pm.expect(Number(response.data.productId)).to.eql(",
+                  "        Number(pm.environment.get(\"productId\"))",
+                  "    );",
+                  "    pm.expect(response.data.quantity).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"productId\": {{productId}},\r\n    \"quantity\": 2\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cart/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set Product Stock - 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Product stock is restored to 1\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.success).to.eql(true);",
+                  "    pm.expect(response.data.stockQuantity).to.eql(1);",
+                  "",
+                  "    pm.environment.set(",
+                  "        \"productStock\",",
+                  "        String(response.data.stockQuantity)",
+                  "    );",
+                  "",
+                  "    console.log(",
+                  "        \"Product stock restored:\",",
+                  "        pm.environment.get(\"productStock\")",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"sku\": \"{{productSku}}\",\r\n    \"name\": \"Postman Test Product\",\r\n    \"description\": \"Product created by Postman collection\",\r\n    \"price\": 12990000,\r\n    \"stockQuantity\": 1,\r\n    \"imageUrl\": \"https://example.com/images/product.jpg\",\r\n    \"categoryId\": {{categoryId}},\r\n    \"status\": \"ACTIVE\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "products",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout - Insufficient Stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409 Conflict\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates insufficient stock\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const productId = pm.environment.get(\"productId\");",
+                  "",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.eql(",
+                  "        `Insufficient stock for product: ${productId}`",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"Response has errors array\", function () {",
+                  "    const json = pm.response.json();",
+                  "",
+                  "    pm.expect(json.errors).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"recipientName\": \"Postman Test Customer\",\r\n    \"phone\": \"0912345678\",\r\n    \"address\": \"123 Nguyen Trai\",\r\n    \"provinceCity\": \"Ha Noi\",\r\n    \"district\": \"Thanh Xuan\",\r\n    \"ward\": \"Thanh Xuan Trung\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "checkout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set Product Inactive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Product status is INACTIVE\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.success).to.eql(true);",
+                  "    pm.expect(response.data.status).to.eql(\"INACTIVE\");",
+                  "",
+                  "    pm.environment.set(",
+                  "        \"productStock\",",
+                  "        String(response.data.stockQuantity)",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"sku\": \"{{productSku}}\",\r\n    \"name\": \"Postman Test Product\",\r\n    \"description\": \"Product created by Postman collection\",\r\n    \"price\": 12990000,\r\n    \"stockQuantity\": 1,\r\n    \"imageUrl\": \"https://example.com/images/product.jpg\",\r\n    \"categoryId\": {{categoryId}},\r\n    \"status\": \"INACTIVE\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "products",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout - Inactive Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409 Conflict\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Response indicates inactive product\", function () {",
+                  "    const json = pm.response.json();",
+                  "    const productId = pm.environment.get(\"productId\");",
+                  "",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.eql(",
+                  "        `Product is inactive: ${productId}`",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"Response has errors array\", function () {",
+                  "    const json = pm.response.json();",
+                  "",
+                  "    pm.expect(json.errors).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"recipientName\": \"Postman Test Customer\",\r\n    \"phone\": \"0912345678\",\r\n    \"address\": \"123 Nguyen Trai\",\r\n    \"provinceCity\": \"Ha Noi\",\r\n    \"district\": \"Thanh Xuan\",\r\n    \"ward\": \"Thanh Xuan Trung\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "checkout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Restore Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Product is restored successfully\", function () {",
+                  "    pm.expect(response.success).to.eql(true);",
+                  "    pm.expect(response.data.status).to.eql(\"ACTIVE\");",
+                  "    pm.expect(response.data.stockQuantity).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.environment.set(",
+                  "    \"productStock\",",
+                  "    String(response.data.stockQuantity)",
+                  ");",
+                  "",
+                  "console.log(",
+                  "    \"Product restored:\",",
+                  "    response.data.status,",
+                  "    \"Stock:\",",
+                  "    pm.environment.get(\"productStock\")",
+                  ");",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"sku\": \"{{productSku}}\",\r\n    \"name\": \"Postman Test Product\",\r\n    \"description\": \"Product created by Postman collection\",\r\n    \"price\": 12990000,\r\n    \"stockQuantity\": 1,\r\n    \"imageUrl\": \"https://example.com/images/product.jpg\",\r\n    \"categoryId\": {{categoryId}},\r\n    \"status\": \"ACTIVE\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "products",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check Cart Before Checkout Cleanup",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "const productId = Number(pm.environment.get(\"productId\"));",
+                  "",
+                  "pm.test(\"Cart response is valid\", function () {",
+                  "    pm.expect(response.success).to.eql(true);",
+                  "    pm.expect(response.data.items).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "const item = response.data.items.find(function (entry) {",
+                  "    return Number(entry.product.id) === productId;",
+                  "});",
+                  "",
+                  "pm.test(\"CartItem is preserved after checkout failure\", function () {",
+                  "    pm.expect(item).to.exist;",
+                  "    pm.expect(item.quantity).to.eql(2);",
+                  "});",
+                  "",
+                  "pm.environment.set(",
+                  "    \"cartItemExists\",",
+                  "    item ? \"true\" : \"false\"",
+                  ");",
+                  "",
+                  "console.log(",
+                  "    \"Target CartItem exists:\",",
+                  "    pm.environment.get(\"cartItemExists\")",
+                  ");",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cleanup Cart After Checkout Tests",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const productId = Number(pm.environment.get(\"productId\"));",
+                  "",
+                  "const cartItemExists = pm.environment.get(\"cartItemExists\");",
+                  "",
+                  "if (cartItemExists !== \"true\") {",
+                  "    console.log(\"No target CartItem recorded. Skipping cleanup.\");",
+                  "    pm.execution.skipRequest();",
+                  "}",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204 No Content\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body is empty\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});",
+                  "",
+                  "pm.environment.set(\"cartItemExists\", \"false\");",
+                  "",
+                  "console.log(\"Checkout test CartItem cleanup completed.\");",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "items",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{customerAccessToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
         }
       ]
     },
@@ -1133,10 +2334,17 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 204 No Content', function () {",
+                  "pm.test(\"Status is 204 No Content\", function () {",
                   "    pm.response.to.have.status(204);",
                   "});",
-                  "pm.environment.unset('productId');"
+                  "",
+                  "pm.test(\"Response body is empty\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});",
+                  "",
+                  "if (pm.response.code === 204) {",
+                  "    pm.environment.unset(\"productId\");",
+                  "}"
                 ]
               }
             }
@@ -1166,13 +2374,21 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 409 Conflict', function () {",
+                  "pm.test(\"Status is 409 Conflict\", function () {",
                   "    pm.response.to.have.status(409);",
                   "});",
                   "",
-                  "pm.test('Response indicates failure', function () {",
+                  "pm.test(\"Response indicates category cannot be deleted\", function () {",
                   "    const response = pm.response.json();",
+                  "",
                   "    pm.expect(response.success).to.eql(false);",
+                  "    pm.expect(response.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Response has errors array\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.errors).to.be.an(\"array\");",
                   "});"
                 ]
               }

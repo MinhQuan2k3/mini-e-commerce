@@ -1001,12 +1001,12 @@ Checkout bao gồm:
 
 | Field | Type | Required | Validation |
 |---|---|---:|---|
-| `recipientName` | String | Yes | Không rỗng |
-| `phone` | String | Yes | Định dạng số điện thoại hợp lệ |
-| `address` | String | Yes | Không rỗng |
-| `provinceCity` | String | Yes | Không rỗng |
-| `district` | String | Yes | Không rỗng |
-| `ward` | String | Yes | Không rỗng |
+| `recipientName` | String | Yes | Không rỗng, tối đa 150 ký tự |
+| `phone` | String | Yes | Khớp regex `^0\d{9}$`: chính xác 10 chữ số, bắt đầu bằng `0` |
+| `address` | String | Yes | Không rỗng, tối đa 500 ký tự |
+| `provinceCity` | String | Yes | Không rỗng, tối đa 100 ký tự |
+| `district` | String | Yes | Không rỗng, tối đa 100 ký tự |
+| `ward` | String | Yes | Không rỗng, tối đa 100 ký tự |
 
 ### Payment Behavior
 
@@ -1037,7 +1037,6 @@ paidAt = NULL
   "message": "Request successful",
   "data": {
     "id": 1001,
-    "customerId": 1,
     "totalAmount": 1700000.0,
     "recipientName": "Nguyen Minh Quan",
     "phone": "0912345678",
@@ -1075,17 +1074,50 @@ paidAt = NULL
 | `409` | Không đủ tồn kho |
 | `500` | Transaction thất bại |
 
+
 ### Transaction Rule
 
-Nếu bất kỳ bước nào trong Checkout thất bại:
+Toàn bộ quá trình Checkout phải được thực hiện trong một database transaction.
 
-```text
-Không tạo Order hoàn chỉnh
-Không trừ stock
-Không xóa CartItem
+Các bước xử lý phải tuân theo thứ tự:
+
+1. Kiểm tra Cart không rỗng và các CartItem hợp lệ.
+2. Tạo Order và OrderItem với thông tin Product được snapshot.
+3. Sắp xếp các CartItem theo `productId` tăng dần trước khi trừ tồn kho để giảm nguy cơ deadlock.
+4. Trừ tồn kho từng Product bằng conditional update. Chỉ cập nhật khi Product đang `ACTIVE` và `stockQuantity` hiện tại lớn hơn hoặc bằng số lượng cần trừ.
+5. Cập nhật `updatedAt` của Product khi trừ tồn kho thành công.
+6. Chỉ xóa CartItem sau khi tất cả thao tác trừ tồn kho và lưu Order, OrderItem thành công.
+7. Commit transaction.
+
+Conditional stock update:
+
+```sql
+UPDATE products
+SET stock_quantity = stock_quantity - :quantity,
+    updated_at = CURRENT_TIMESTAMP
+WHERE id = :productId
+  AND status = 'ACTIVE'
+  AND stock_quantity >= :quantity;
 ```
 
-Toàn bộ transaction phải được rollback.
+Kiểm tra số lượng bản ghi bị ảnh hưởng:
+
+- Nếu cập nhật thành công một bản ghi, tiếp tục xử lý.
+- Nếu không có bản ghi nào được cập nhật, Checkout phải thất bại và trả HTTP `409 Conflict`.
+
+Nếu bất kỳ bước nào thất bại, toàn bộ transaction phải được rollback, bao gồm:
+
+- Các thao tác trừ tồn kho đã thực hiện thành công trước đó.
+- Việc tạo Order và OrderItem.
+- Các thay đổi dữ liệu khác phát sinh trong Checkout.
+
+Sau khi rollback:
+
+- Tồn kho của tất cả Product phải giữ nguyên như trước Checkout.
+- Không tồn tại Order hoặc OrderItem được tạo dở dang.
+- CartItem phải được giữ lại để Customer có thể thử Checkout lại.
+
+Không được xóa CartItem trước khi tất cả thao tác Checkout hoàn tất thành công.
 
 ---
 
@@ -1178,7 +1210,6 @@ Lấy thông tin chi tiết Order của Customer hiện tại.
   "message": "Request successful",
   "data": {
     "id": 1001,
-    "customerId": 1,
     "totalAmount": 1700000.0,
     "recipientName": "Nguyen Minh Quan",
     "phone": "0912345678",
@@ -2554,3 +2585,4 @@ api-specification.md
 | 2026-11-11 | G-04 | §6.1 | Bổ sung giới hạn mật khẩu tối đa 72 byte UTF-8 để tương thích với BCrypt. |
 | 2026-11-12 | G-11 | §8.2 | Bổ sung Error Case HTTP 404 khi Public API truy vấn Category đang INACTIVE; thống nhất hành vi với trường hợp không tìm thấy Category. |
 | 2026-12-03 | D-13 | §9.2 | Bổ sung quy tắc cộng dồn quantity khi thêm Product đã tồn tại trong Cart; kiểm tra tồn kho trên quantity sau cộng dồn và không thay đổi dữ liệu khi vượt stock. |
+| 2026-12-08 | CO-02 | §10.1, §11.2, Change Log | Bổ sung quy tắc validation thông tin giao hàng và giới hạn độ dài các trường; loại bỏ `customerId` khỏi response xem Order của Customer vì Customer chỉ được truy cập Order của chính mình; làm rõ Transaction Rule với conditional stock update, thứ tự xử lý tồn kho và rollback toàn bộ khi Checkout thất bại. |
