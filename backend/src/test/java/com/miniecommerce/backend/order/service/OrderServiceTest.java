@@ -4,9 +4,14 @@ import com.miniecommerce.backend.cart.entity.Cart;
 import com.miniecommerce.backend.cart.entity.CartItem;
 import com.miniecommerce.backend.cart.repository.CartItemRepository;
 import com.miniecommerce.backend.cart.repository.CartRepository;
+import com.miniecommerce.backend.common.exception.BadRequestException;
 import com.miniecommerce.backend.common.exception.ConflictException;
+import com.miniecommerce.backend.common.exception.ResourceNotFoundException;
+import com.miniecommerce.backend.common.response.PageResponse;
 import com.miniecommerce.backend.order.dto.CheckoutRequest;
 import com.miniecommerce.backend.order.dto.CheckoutResponse;
+import com.miniecommerce.backend.order.dto.OrderDetailResponse;
+import com.miniecommerce.backend.order.dto.OrderHistoryResponse;
 import com.miniecommerce.backend.order.entity.Order;
 import com.miniecommerce.backend.order.entity.OrderItem;
 import com.miniecommerce.backend.order.entity.OrderStatus;
@@ -17,12 +22,19 @@ import com.miniecommerce.backend.product.entity.Product;
 import com.miniecommerce.backend.product.entity.ProductStatus;
 import com.miniecommerce.backend.product.repository.ProductRepository;
 import com.miniecommerce.backend.user.entity.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.security.access.AccessDeniedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -420,6 +432,224 @@ class OrderServiceTest {
         verifyNoInteractions(orderItemRepository);
 
         verify(cartItemRepository, never()).deleteAll(anyList());
+    }
+
+    @Test
+    void shouldGetMyOrdersSuccessfully() {
+        Order order = mock(Order.class);
+
+        when(order.getId()).thenReturn(ORDER_ID);
+        when(order.getTotalAmount()).thenReturn(new BigDecimal("50.00"));
+        when(order.getOrderStatus()).thenReturn(OrderStatus.PENDING);
+        when(order.getPaymentStatus()).thenReturn(PaymentStatus.UNPAID);
+        when(order.getCreatedAt()).thenReturn(LocalDateTime.now());
+
+        Pageable pageable = PageRequest.of(
+                0,
+                10,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+
+        when(orderRepository.findByCustomerId(
+                eq(CUSTOMER_ID),
+                any(Pageable.class)
+        )).thenReturn(new PageImpl<>(List.of(order), pageable, 1));
+
+        PageResponse<OrderHistoryResponse> response =
+                orderService.getMyOrders(
+                        CUSTOMER_ID,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
+                );
+
+        assertEquals(1, response.content().size());
+        assertEquals(ORDER_ID, response.content().get(0).id());
+        assertEquals(
+                new BigDecimal("50.00"),
+                response.content().get(0).totalAmount()
+        );
+
+        verify(orderRepository).findByCustomerId(
+                eq(CUSTOMER_ID),
+                any(Pageable.class)
+        );
+
+        verify(orderRepository, never()).findByCustomerIdAndOrderStatus(
+                anyLong(),
+                any(OrderStatus.class),
+                any(Pageable.class)
+        );
+    }
+
+    @Test
+    void shouldFilterMyOrdersByStatus() {
+        Pageable pageable = PageRequest.of(
+                0,
+                10,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+
+        when(orderRepository.findByCustomerIdAndOrderStatus(
+                eq(CUSTOMER_ID),
+                eq(OrderStatus.PENDING),
+                any(Pageable.class)
+        )).thenReturn(new PageImpl<>(List.of(), pageable, 0));
+
+        PageResponse<OrderHistoryResponse> response =
+                orderService.getMyOrders(
+                        CUSTOMER_ID,
+                        "pending",
+                        null,
+                        null,
+                        null,
+                        null
+                );
+
+        assertTrue(response.content().isEmpty());
+
+        verify(orderRepository).findByCustomerIdAndOrderStatus(
+                eq(CUSTOMER_ID),
+                eq(OrderStatus.PENDING),
+                any(Pageable.class)
+        );
+
+        verify(orderRepository, never()).findByCustomerId(
+                anyLong(),
+                any(Pageable.class)
+        );
+    }
+
+    @Test
+    void shouldRejectInvalidPaginationParameters() {
+        assertThrows(
+                BadRequestException.class,
+                () -> orderService.getMyOrders(
+                        CUSTOMER_ID, null, -1, 10, null, null
+                )
+        );
+
+        assertThrows(
+                BadRequestException.class,
+                () -> orderService.getMyOrders(
+                        CUSTOMER_ID, null, 0, 0, null, null
+                )
+        );
+
+        assertThrows(
+                BadRequestException.class,
+                () -> orderService.getMyOrders(
+                        CUSTOMER_ID, null, 0, 51, null, null
+                )
+        );
+
+        verifyNoInteractions(orderRepository);
+    }
+
+    @Test
+    void shouldRejectInvalidOrderHistoryFilters() {
+        assertThrows(
+                BadRequestException.class,
+                () -> orderService.getMyOrders(
+                        CUSTOMER_ID, null, null, null, "invalidField", null
+                )
+        );
+
+        assertThrows(
+                BadRequestException.class,
+                () -> orderService.getMyOrders(
+                        CUSTOMER_ID, null, null, null, null, "INVALID"
+                )
+        );
+
+        assertThrows(
+                BadRequestException.class,
+                () -> orderService.getMyOrders(
+                        CUSTOMER_ID, "INVALID", null, null, null, null
+                )
+        );
+
+        verifyNoInteractions(orderRepository);
+    }
+
+    @Test
+    void shouldGetOrderDetailSuccessfully() {
+        Order order = mock(Order.class);
+
+        when(order.getCustomer()).thenReturn(customer);
+        when(customer.getId()).thenReturn(CUSTOMER_ID);
+        when(order.getId()).thenReturn(ORDER_ID);
+        when(order.getTotalAmount()).thenReturn(new BigDecimal("50.00"));
+        when(order.getRecipientName()).thenReturn("Nguyen Van A");
+        when(order.getPhone()).thenReturn("0912345678");
+        when(order.getAddress()).thenReturn("12 Example Street");
+        when(order.getProvinceCity()).thenReturn("Ha Noi");
+        when(order.getDistrict()).thenReturn("Hoan Kiem");
+        when(order.getWard()).thenReturn("Hang Trong");
+        when(order.getOrderStatus()).thenReturn(OrderStatus.PENDING);
+        when(order.getPaymentStatus()).thenReturn(PaymentStatus.UNPAID);
+
+        when(orderRepository.findById(ORDER_ID))
+                .thenReturn(Optional.of(order));
+
+        when(orderItemRepository.findAllByOrderIdOrderByIdAsc(ORDER_ID))
+                .thenReturn(List.of());
+
+        OrderDetailResponse response = orderService.getOrderById(
+                CUSTOMER_ID,
+                ORDER_ID
+        );
+
+        assertEquals(ORDER_ID, response.id());
+        assertEquals(new BigDecimal("50.00"), response.totalAmount());
+        assertEquals("Nguyen Van A", response.recipientName());
+        assertEquals("0912345678", response.phone());
+        assertEquals(OrderStatus.PENDING, response.orderStatus());
+        assertTrue(response.items().isEmpty());
+
+        verify(orderRepository).findById(ORDER_ID);
+        verify(orderItemRepository)
+                .findAllByOrderIdOrderByIdAsc(ORDER_ID);
+    }
+
+    @Test
+    void shouldThrowResourceNotFoundExceptionWhenOrderDoesNotExist() {
+        when(orderRepository.findById(ORDER_ID))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> orderService.getOrderById(CUSTOMER_ID, ORDER_ID)
+        );
+
+        verify(orderItemRepository, never())
+                .findAllByOrderIdOrderByIdAsc(anyLong());
+    }
+
+    @Test
+    void shouldThrowAccessDeniedExceptionWhenOrderBelongsToAnotherCustomer() {
+        Long anotherCustomerId = 2L;
+
+        Order order = mock(Order.class);
+        User anotherCustomer = mock(User.class);
+
+        when(order.getCustomer()).thenReturn(anotherCustomer);
+        when(anotherCustomer.getId()).thenReturn(anotherCustomerId);
+
+        when(orderRepository.findById(ORDER_ID))
+                .thenReturn(Optional.of(order));
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> orderService.getOrderById(CUSTOMER_ID, ORDER_ID)
+        );
+
+        verify(orderRepository).findById(ORDER_ID);
+
+        verify(orderItemRepository, never())
+                .findAllByOrderIdOrderByIdAsc(anyLong());
     }
 
     private void mockCartWithItems(List<CartItem> cartItems) {
