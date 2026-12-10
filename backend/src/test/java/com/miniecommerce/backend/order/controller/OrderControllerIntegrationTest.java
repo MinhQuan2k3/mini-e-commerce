@@ -8,6 +8,12 @@ import com.miniecommerce.backend.cart.repository.CartRepository;
 import com.miniecommerce.backend.category.entity.Category;
 import com.miniecommerce.backend.category.entity.CategoryStatus;
 import com.miniecommerce.backend.category.repository.CategoryRepository;
+import com.miniecommerce.backend.order.entity.Order;
+import com.miniecommerce.backend.order.entity.OrderItem;
+import com.miniecommerce.backend.order.entity.OrderStatus;
+import com.miniecommerce.backend.order.entity.PaymentStatus;
+import com.miniecommerce.backend.order.repository.OrderItemRepository;
+import com.miniecommerce.backend.order.repository.OrderRepository;
 import com.miniecommerce.backend.product.entity.Product;
 import com.miniecommerce.backend.product.entity.ProductStatus;
 import com.miniecommerce.backend.product.repository.ProductRepository;
@@ -28,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -60,6 +67,12 @@ class OrderControllerIntegrationTest {
 
     @Autowired
     private CartItemRepository cartItemRepository;
+
+    @Autowired
+    private OrderRepository orderRepository;
+
+    @Autowired
+    private OrderItemRepository orderItemRepository;
 
     @Test
     void shouldCheckoutSuccessfullyAndReturnCreated() throws Exception {
@@ -181,6 +194,156 @@ class OrderControllerIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void shouldGetMyOrdersSuccessfully() throws Exception {
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+
+        Order firstOrder = createOrder(customer, OrderStatus.PENDING);
+        createOrder(customer, OrderStatus.CONFIRMED);
+
+        mockMvc.perform(get("/orders/my-orders")
+                        .param("page", "0")
+                        .param("size", "10")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.content.length()").value(2))
+                .andExpect(jsonPath("$.data.page").value(0))
+                .andExpect(jsonPath("$.data.size").value(10))
+                .andExpect(jsonPath("$.data.totalElements").value(2))
+                .andExpect(jsonPath("$.data.content[1].id").value(firstOrder.getId()));
+    }
+
+    @Test
+    void shouldOnlyReturnCurrentCustomerOrders() throws Exception {
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+        User anotherCustomer = userRepository.save(createUser(UserRole.CUSTOMER));
+
+        createOrder(customer, OrderStatus.PENDING);
+        createOrder(anotherCustomer, OrderStatus.CONFIRMED);
+
+        mockMvc.perform(get("/orders/my-orders")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.content.length()").value(1))
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].orderStatus").value("PENDING"));
+    }
+
+    @Test
+    void shouldFilterMyOrdersByStatus() throws Exception {
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+
+        createOrder(customer, OrderStatus.PENDING);
+        createOrder(customer, OrderStatus.CONFIRMED);
+        createOrder(customer, OrderStatus.DELIVERED);
+
+        mockMvc.perform(get("/orders/my-orders")
+                        .param("status", "CONFIRMED")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.content.length()").value(1))
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].orderStatus").value("CONFIRMED"));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenPaginationParametersAreInvalid() throws Exception {
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+
+        mockMvc.perform(get("/orders/my-orders")
+                        .param("page", "-1")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+
+        mockMvc.perform(get("/orders/my-orders")
+                        .param("size", "51")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+
+        mockMvc.perform(get("/orders/my-orders")
+                        .param("size", "0")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenOrderHistoryFiltersAreInvalid() throws Exception {
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+
+        mockMvc.perform(get("/orders/my-orders")
+                        .param("status", "INVALID_STATUS")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+
+        mockMvc.perform(get("/orders/my-orders")
+                        .param("sort", "invalidField")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+
+        mockMvc.perform(get("/orders/my-orders")
+                        .param("direction", "INVALID")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    void shouldGetOrderDetailSuccessfully() throws Exception {
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+        Product product = createProduct();
+
+        Order order = createOrder(customer, OrderStatus.PENDING);
+        createOrderItem(order, product);
+
+        mockMvc.perform(get("/orders/{id}", order.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.id").value(order.getId()))
+                .andExpect(jsonPath("$.data.orderStatus").value("PENDING"))
+                .andExpect(jsonPath("$.data.paymentStatus").value("UNPAID"))
+                .andExpect(jsonPath("$.data.recipientName").value("Test Recipient"))
+                .andExpect(jsonPath("$.data.items.length()").value(1))
+                .andExpect(jsonPath("$.data.items[0].productId").value(product.getId()))
+                .andExpect(jsonPath("$.data.items[0].productNameSnapshot")
+                        .value("Product Name Snapshot"))
+                .andExpect(jsonPath("$.data.items[0].skuSnapshot")
+                        .value("SKU-SNAPSHOT-001"))
+                .andExpect(jsonPath("$.data.items[0].unitPrice").value(100.00))
+                .andExpect(jsonPath("$.data.items[0].quantity").value(2))
+                .andExpect(jsonPath("$.data.items[0].itemTotal").value(200.00));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenOrderDoesNotExist() throws Exception {
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+
+        mockMvc.perform(get("/orders/{id}", 999999L)
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    void shouldReturnForbiddenWhenOrderBelongsToAnotherCustomer() throws Exception {
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+        User anotherCustomer = userRepository.save(createUser(UserRole.CUSTOMER));
+        Order order = createOrder(anotherCustomer, OrderStatus.PENDING);
+
+        mockMvc.perform(get("/orders/{id}", order.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
     private User createUser(UserRole role) {
         String email = "checkout-controller-test-"
                 + UUID.randomUUID()
@@ -231,5 +394,36 @@ class OrderControllerIntegrationTest {
                     "ward": "Dich Vong"
                 }
                 """;
+    }
+
+    private Order createOrder(User customer, OrderStatus orderStatus) {
+        Order order = new Order(
+                customer,
+                new BigDecimal("200.00"),
+                "Test Recipient",
+                "0912345678",
+                "Test Address",
+                "Hanoi",
+                "Cau Giay",
+                "Dich Vong",
+                orderStatus,
+                PaymentStatus.UNPAID
+        );
+
+        return orderRepository.save(order);
+    }
+
+    private OrderItem createOrderItem(Order order, Product product) {
+        OrderItem orderItem = new OrderItem(
+                order,
+                product,
+                "Product Name Snapshot",
+                "SKU-SNAPSHOT-001",
+                new BigDecimal("100.00"),
+                2,
+                new BigDecimal("200.00")
+        );
+
+        return orderItemRepository.save(orderItem);
     }
 }
