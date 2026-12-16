@@ -4,9 +4,14 @@ import com.miniecommerce.backend.cart.entity.Cart;
 import com.miniecommerce.backend.cart.entity.CartItem;
 import com.miniecommerce.backend.cart.repository.CartItemRepository;
 import com.miniecommerce.backend.cart.repository.CartRepository;
+import com.miniecommerce.backend.common.exception.BadRequestException;
 import com.miniecommerce.backend.common.exception.ConflictException;
+import com.miniecommerce.backend.common.exception.ResourceNotFoundException;
+import com.miniecommerce.backend.common.response.PageResponse;
 import com.miniecommerce.backend.order.dto.CheckoutRequest;
 import com.miniecommerce.backend.order.dto.CheckoutResponse;
+import com.miniecommerce.backend.order.dto.OrderDetailResponse;
+import com.miniecommerce.backend.order.dto.OrderHistoryResponse;
 import com.miniecommerce.backend.order.entity.Order;
 import com.miniecommerce.backend.order.entity.OrderItem;
 import com.miniecommerce.backend.order.entity.OrderStatus;
@@ -18,15 +23,33 @@ import com.miniecommerce.backend.product.entity.ProductStatus;
 import com.miniecommerce.backend.product.repository.ProductRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 @Service
 public class OrderService {
+
+    private static final int DEFAULT_PAGE = 0;
+    private static final int DEFAULT_SIZE = 10;
+    private static final int MAX_SIZE = 50;
+    private static final String DEFAULT_SORT = "createdAt";
+    private static final String DEFAULT_DIRECTION = "DESC";
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "createdAt",
+            "totalAmount"
+    );
 
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);
     private final CartRepository cartRepository;
@@ -102,6 +125,119 @@ public class OrderService {
         );
 
         return CheckoutResponse.from(savedOrder, savedOrderItems);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<OrderHistoryResponse> getMyOrders(
+            Long customerId,
+            String status,
+            Integer page,
+            Integer size,
+            String sort,
+            String direction
+    ) {
+        int pageNumber = page == null ? DEFAULT_PAGE : page;
+        int pageSize = size == null ? DEFAULT_SIZE : size;
+
+        if (pageNumber < 0) {
+            throw new BadRequestException(
+                    "Page must be greater than or equal to 0"
+            );
+        }
+
+        if (pageSize <= 0 || pageSize > MAX_SIZE) {
+            throw new BadRequestException(
+                    "Size must be between 1 and 50"
+            );
+        }
+
+        String sortField = sort == null
+                ? DEFAULT_SORT
+                : sort.trim();
+
+        if (!ALLOWED_SORT_FIELDS.contains(sortField)) {
+            throw new BadRequestException("Invalid sort field");
+        }
+
+        String sortDirection = direction == null
+                ? DEFAULT_DIRECTION
+                : direction.trim().toUpperCase(Locale.ROOT);
+
+        Sort.Direction sortOrder;
+
+        try {
+            sortOrder = Sort.Direction.valueOf(sortDirection);
+        } catch (IllegalArgumentException exception) {
+            throw new BadRequestException(
+                    "Direction must be ASC or DESC"
+            );
+        }
+
+        OrderStatus orderStatus = parseOrderStatus(status);
+
+        Pageable pageable = PageRequest.of(
+                pageNumber,
+                pageSize,
+                Sort.by(sortOrder, sortField)
+        );
+
+        Page<Order> orderPage;
+
+        if (orderStatus == null) {
+            orderPage = orderRepository.findByCustomerId(
+                    customerId,
+                    pageable
+            );
+        } else {
+            orderPage = orderRepository.findByCustomerIdAndOrderStatus(
+                    customerId,
+                    orderStatus,
+                    pageable
+            );
+        }
+
+        return PageResponse.from(
+                orderPage.map(OrderHistoryResponse::from)
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public OrderDetailResponse getOrderById(
+            Long customerId,
+            Long orderId
+    ) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Order not found with id: " + orderId
+                ));
+
+        if (!order.getCustomer().getId().equals(customerId)) {
+            throw new AccessDeniedException(
+                    "You do not have permission to access this order"
+            );
+        }
+
+        List<OrderItem> orderItems =
+                orderItemRepository.findAllByOrderIdOrderByIdAsc(orderId);
+
+        return OrderDetailResponse.from(order, orderItems);
+    }
+
+    private OrderStatus parseOrderStatus(String status) {
+        if (status == null || status.isBlank()) {
+            return null;
+        }
+
+        try {
+            return OrderStatus.valueOf(
+                    status.trim().toUpperCase(Locale.ROOT)
+            );
+        } catch (IllegalArgumentException exception) {
+            throw new BadRequestException(
+                    "Status must be one of: PENDING, CONFIRMED, SHIPPING, "
+                            + "DELIVERED, CANCELLED"
+            );
+        }
     }
 
     private void validateCartItems(List<CartItem> cartItems) {
