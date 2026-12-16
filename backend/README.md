@@ -283,22 +283,24 @@ Các file cấu hình Postman nằm tại thư mục `postman/` ở thư mục g
 3. Chọn Environment `Mini E-commerce - Local`.
 4. Kiểm tra biến `baseUrl` có giá trị `http://localhost:8080/api`.
 5. Cấu hình thông tin tài khoản Admin trong Environment:
-    - `adminEmail`: email phải trùng với giá trị `ADMIN_EMAIL` đã cấu hình cho Backend.
-    - `adminPassword`: mật khẩu phải trùng với giá trị `ADMIN_PASSWORD` đã cấu hình cho Backend.
-    - Không commit email và mật khẩu thực tế hoặc thông tin đăng nhập cá nhân lên Git.
+   - `adminEmail`: email phải trùng với giá trị `ADMIN_EMAIL` đã cấu hình cho Backend.
+   - `adminPassword`: mật khẩu phải trùng với giá trị `ADMIN_PASSWORD` đã cấu hình cho Backend.
+   - Không commit email và mật khẩu thực tế hoặc thông tin đăng nhập cá nhân lên Git.
 6. Nếu chưa có Customer dùng để kiểm thử, có thể chạy request `Register Customer` trong nhóm `Authentication` để tạo tài khoản.
 7. Chạy request `Login Customer` hoặc `Login Admin` tương ứng. Collection sẽ lưu access token nhận được vào Environment để sử dụng cho các request tiếp theo.
-8. Mở Collection `Mini E-commerce API` và chạy toàn bộ requests bằng Collection Runner với thứ tự mặc định.
+8. Mở Collection `Mini E-commerce API`, chọn **New Run** trong Collection Runner và chạy toàn bộ requests theo thứ tự folder mặc định. Bảo đảm Environment `Mini E-commerce - Local` được chọn và các requests cần thiết được đưa vào lần chạy.
 
-Collection được tổ chức thành các nhóm:
+Collection được tổ chức thành các nhóm theo thứ tự:
 
-- Authentication
-- Admin Categories
-- Public Categories
-- Admin Products
-- Cart
-- Orders
-- Cleanup
+1. `Authentication`
+2. `Admin Categories`
+3. `Public Categories`
+4. `Admin Products`
+5. `Products`
+6. `Cart`
+7. `Orders`
+8. `My Orders`
+9. `Cleanup`
 
 **Mô tả nhóm Cart:**
 
@@ -314,6 +316,24 @@ Nhóm `Cart` kiểm thử các nghiệp vụ giỏ hàng dành cho Customer, bao
 - Kiểm tra quyền truy cập Cart: Guest nhận `401 Unauthorized`, Admin nhận `403 Forbidden`.
 
 Các requests trong nhóm `Cart` sử dụng `customerAccessToken`, được tạo từ request `Login Customer`. Khi chạy toàn bộ Collection, cần giữ thứ tự mặc định để các requests sử dụng dữ liệu được tạo từ những bước trước.
+
+**Mô tả nhóm Orders:**
+
+Nhóm `Orders` kiểm thử nghiệp vụ Checkout dành cho Customer:
+
+- Request `Checkout - Success` kiểm tra trường hợp Customer Checkout thành công từ Cart hiện tại.
+- Kiểm tra kết quả trả về sau khi tạo đơn hàng.
+
+**Mô tả nhóm My Orders:**
+
+Nhóm `My Orders` kiểm thử chức năng quản lý đơn hàng của Customer, bao gồm:
+
+- Lấy danh sách đơn hàng của Customer hiện tại.
+- Lọc danh sách đơn hàng theo trạng thái.
+- Xem chi tiết một đơn hàng theo ID.
+- Kiểm tra dữ liệu đơn hàng và các OrderItem trong kết quả trả về.
+
+Các requests trong hai nhóm `Orders` và `My Orders` sử dụng `customerAccessToken`. Nhóm `My Orders` sử dụng dữ liệu đơn hàng được tạo từ bước Checkout trước đó.
 
 **Lưu ý về xác thực:**
 
@@ -440,7 +460,10 @@ com.miniecommerce.backend/
 │   │   └── OrderController.java
 │   ├── dto/
 │   │   ├── CheckoutRequest.java
-│   │   └── CheckoutResponse.java
+│   │   ├── CheckoutResponse.java
+│   │   ├── OrderDetailResponse.java
+│   │   ├── OrderHistoryResponse.java
+│   │   └── OrderItemResponse.java
 │   ├── entity/
 │   │   ├── Order.java
 │   │   ├── OrderItem.java
@@ -454,18 +477,24 @@ com.miniecommerce.backend/
 │
 ├── product/
 │   ├── controller/
-│   │   └── AdminProductController.java
+│   │   ├── AdminProductController.java
+│   │   └── ProductController.java
 │   ├── dto/
 │   │   ├── AdminProductDetailResponse.java
 │   │   ├── AdminProductRequest.java
-│   │   └── AdminProductResponse.java
+│   │   ├── AdminProductResponse.java
+│   │   ├── ProductDetailResponse.java
+│   │   └── ProductListResponse.java
 │   ├── entity/
 │   │   ├── Product.java
 │   │   └── ProductStatus.java
 │   ├── repository/
 │   │   └── ProductRepository.java
-│   └── service/
-│       └── AdminProductService.java
+│   ├── service/
+│   │   ├── AdminProductService.java
+│   │   └── ProductService.java
+│   └── specification/
+│       └── ProductSpecification.java
 │
 └── user/
     ├── entity/
