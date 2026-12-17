@@ -507,10 +507,10 @@ Guest có thể sử dụng API này mà không cần đăng nhập.
 | `categoryId` | Long | No | Lọc theo danh mục |
 | `minPrice` | Decimal | No | Giá tối thiểu |
 | `maxPrice` | Decimal | No | Giá tối đa |
-| `sort` | String | No | `name`, `price`, `createdAt` |
-| `direction` | String | No | `ASC` hoặc `DESC` |
-| `page` | Integer | No | Trang |
-| `size` | Integer | No | Kích thước trang, tối đa `50` |
+| `sort` | String | No | Trường sắp xếp hợp lệ: `name`, `price`, `createdAt`. Mặc định: `createdAt` |
+| `direction` | String | No | `ASC` hoặc `DESC`. Mặc định: `ASC` |
+| `page` | Integer | No | Trang, mặc định `0` |
+| `size` | Integer | No | Kích thước trang, mặc định `10`, tối đa `50` |
 
 ### Example Request
 
@@ -970,19 +970,19 @@ CUSTOMER
 
 Tạo Order từ Cart hiện tại của Customer.
 
-Checkout bao gồm:
+Checkout được thực hiện trong một transaction và bao gồm các bước:
 
-1. Kiểm tra authentication.
-2. Kiểm tra Cart không rỗng.
-3. Kiểm tra Product còn hoạt động.
-4. Kiểm tra tồn kho.
-5. Lấy thông tin giao hàng.
-6. Tính tổng tiền.
-7. Tạo Order.
-8. Tạo OrderItem với snapshot thông tin Product.
-9. Trừ tồn kho.
-10. Xóa CartItem.
-11. Commit transaction.
+1. Xác định Cart của Customer và kiểm tra Cart tồn tại, có ít nhất một CartItem.
+2. Lấy danh sách CartItem theo thứ tự ID tăng dần.
+3. Kiểm tra các Product trong Cart vẫn ở trạng thái `ACTIVE`.
+4. Tính tổng tiền đơn hàng từ giá và quantity của từng CartItem.
+5. Trừ tồn kho bằng conditional stock update cho từng Product. Nếu có Product không thể trừ đủ số lượng yêu cầu, Checkout phát sinh lỗi `409 Conflict`.
+6. Tạo Order với trạng thái `PENDING` và Payment Status `UNPAID`, sử dụng thông tin giao hàng trong request.
+7. Tạo OrderItem với snapshot thông tin Product, bao gồm tên Product, SKU, đơn giá, quantity và thành tiền.
+8. Xóa các CartItem sau khi tất cả thao tác trừ tồn kho thành công và cập nhật Cart.
+9. Trả về thông tin Checkout trong response.
+
+Nếu Checkout thất bại, transaction rollback toàn bộ các thay đổi dữ liệu trong transaction, bao gồm cả các thao tác trừ tồn kho đã thực hiện trước đó.
 
 ### Request Body
 
@@ -1142,10 +1142,10 @@ CUSTOMER
 | Parameter | Type | Required | Description |
 |---|---|---:|---|
 | `status` | String | No | Lọc theo Order Status |
-| `page` | Integer | No | Trang |
-| `size` | Integer | No | Kích thước trang, tối đa `50` |
-| `sort` | String | No | Trường sắp xếp |
-| `direction` | String | No | `ASC` hoặc `DESC` |
+| `page` | Integer | No | Trang, mặc định `0` |
+| `size` | Integer | No | Kích thước trang, mặc định `10`, tối đa `50` |
+| `sort` | String | No | Trường sắp xếp hợp lệ: `createdAt`, `totalAmount`. Mặc định: `createdAt` |
+| `direction` | String | No | `ASC` hoặc `DESC`. Mặc định: `DESC` |
 
 ### Success Response
 
@@ -2586,3 +2586,4 @@ api-specification.md
 | 2026-11-12 | G-11 | §8.2 | Bổ sung Error Case HTTP 404 khi Public API truy vấn Category đang INACTIVE; thống nhất hành vi với trường hợp không tìm thấy Category. |
 | 2026-12-03 | D-13 | §9.2 | Bổ sung quy tắc cộng dồn quantity khi thêm Product đã tồn tại trong Cart; kiểm tra tồn kho trên quantity sau cộng dồn và không thay đổi dữ liệu khi vượt stock. |
 | 2026-12-08 | CO-02 | §10.1, §11.2, Change Log | Bổ sung quy tắc validation thông tin giao hàng và giới hạn độ dài các trường; loại bỏ `customerId` khỏi response xem Order của Customer vì Customer chỉ được truy cập Order của chính mình; làm rõ Transaction Rule với conditional stock update, thứ tự xử lý tồn kho và rollback toàn bộ khi Checkout thất bại. |
+| 2026-12-17 | MO-03, CO-08 | §7.1, §10.1, §11.1, Change Log | Bổ sung các trường sort hợp lệ và giá trị mặc định cho Product List, My Orders; điều chỉnh thứ tự các bước Checkout theo implementation và làm rõ cơ chế transaction rollback. |
