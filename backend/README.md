@@ -286,9 +286,11 @@ Các file cấu hình Postman nằm tại thư mục `postman/` ở thư mục g
    - `adminEmail`: email phải trùng với giá trị `ADMIN_EMAIL` đã cấu hình cho Backend.
    - `adminPassword`: mật khẩu phải trùng với giá trị `ADMIN_PASSWORD` đã cấu hình cho Backend.
    - Không commit email và mật khẩu thực tế hoặc thông tin đăng nhập cá nhân lên Git.
-6. Nếu chưa có Customer dùng để kiểm thử, có thể chạy request `Register Customer` trong nhóm `Authentication` để tạo tài khoản.
-7. Chạy request `Login Customer` hoặc `Login Admin` tương ứng. Collection sẽ lưu access token nhận được vào Environment để sử dụng cho các request tiếp theo.
+6. Nếu chưa có Customer dùng để kiểm thử, chạy request `Register Customer` trong nhóm `Authentication` để tạo tài khoản. Request này cần được thực hiện trước `Login Customer`.
+7. Chạy request `Login Customer` để lấy Customer access token hoặc `Login Admin` để lấy Admin access token. Collection sẽ lưu access token nhận được vào Environment để sử dụng cho các request tiếp theo.
 8. Mở Collection `Mini E-commerce API`, chọn **New Run** trong Collection Runner và chạy toàn bộ requests theo thứ tự folder mặc định. Bảo đảm Environment `Mini E-commerce - Local` được chọn và các requests cần thiết được đưa vào lần chạy.
+
+**Lưu ý về Collection Runner:** Nếu kéo thả để thay đổi thứ tự requests hoặc bỏ chọn một số requests, cấu hình lần chạy có thể không còn giữ thứ tự mặc định. Khi sử dụng **Rerun**, cần kiểm tra lại danh sách và thứ tự requests trước khi chạy, đặc biệt là các requests phụ thuộc dữ liệu được tạo từ những bước trước. Nếu muốn chạy lại toàn bộ Collection theo thứ tự mặc định, nên tạo một **New Run** và kiểm tra lại cấu hình.
 
 Collection được tổ chức thành các nhóm theo thứ tự:
 
@@ -319,10 +321,26 @@ Các requests trong nhóm `Cart` sử dụng `customerAccessToken`, được t�
 
 **Mô tả nhóm Orders:**
 
-Nhóm `Orders` kiểm thử nghiệp vụ Checkout dành cho Customer:
+Nhóm `Orders` kiểm thử nghiệp vụ Checkout dành cho Customer, bao gồm 14 requests theo thứ tự:
 
-- Request `Checkout - Success` kiểm tra trường hợp Customer Checkout thành công từ Cart hiện tại.
-- Kiểm tra kết quả trả về sau khi tạo đơn hàng.
+1. `Prepare Cart For Checkout`: Thêm Product vào Cart với quantity bằng 2 để chuẩn bị dữ liệu cho trường hợp Checkout thành công.
+2. `Checkout - Success`: Kiểm tra Checkout thành công, xác minh Order, OrderItem, trạng thái `PENDING`, Payment Status `UNPAID` và lưu `orderId` vào Environment.
+3. `Checkout - Empty Cart`: Kiểm tra Checkout khi Cart rỗng và xác minh API trả về `409 Conflict`.
+4. `Checkout - Invalid Phone`: Kiểm tra validation khi số điện thoại giao hàng không hợp lệ và xác minh API trả về `400 Bad Request`.
+5. `Checkout - Guest Access`: Kiểm tra Guest không được phép Checkout và nhận `401 Unauthorized`.
+6. `Checkout - Admin Access`: Kiểm tra Admin không được phép sử dụng API Checkout dành cho Customer và nhận `403 Forbidden`.
+7. `Prepare Cart For Insufficient Stock`: Thêm lại Product vào Cart với quantity bằng 2 để chuẩn bị kiểm tra trường hợp không đủ tồn kho.
+8. `Set Product Stock - 1`: Cập nhật tồn kho Product xuống 1, thấp hơn quantity trong Cart, nhằm tạo điều kiện kiểm thử thiếu tồn kho.
+9. `Checkout - Insufficient Stock`: Kiểm tra Checkout thất bại khi tồn kho không đủ và xác minh API trả về `409 Conflict`.
+10. `Set Product Inactive`: Chuyển Product sang trạng thái `INACTIVE` để chuẩn bị kiểm tra trường hợp Product không còn hoạt động.
+11. `Checkout - Inactive Product`: Kiểm tra Checkout thất bại khi Cart chứa Product không hoạt động và xác minh API trả về `409 Conflict`.
+12. `Restore Product`: Khôi phục Product về trạng thái `ACTIVE` và tồn kho 20 để tránh ảnh hưởng đến các bước kiểm thử tiếp theo.
+13. `Check Cart Before Checkout Cleanup`: Kiểm tra CartItem vẫn được giữ lại sau các lần Checkout thất bại, xác minh quantity vẫn bằng 2.
+14. `Cleanup Cart After Checkout Tests`: Xóa CartItem được tạo trong các bước kiểm thử Checkout để dọn dữ liệu.
+
+Các requests trong nhóm `Orders` sử dụng `customerAccessToken` cho những thao tác yêu cầu quyền Customer. Các requests cập nhật Product sử dụng Admin Bearer Token từ biến `adminAccessToken`.
+
+**Lưu ý:** Thứ tự các requests trong nhóm `Orders` có ý nghĩa nghiệp vụ và phụ thuộc dữ liệu giữa các bước. Không nên tự ý thay đổi thứ tự khi chạy toàn bộ nhóm.
 
 **Mô tả nhóm My Orders:**
 
@@ -333,7 +351,7 @@ Nhóm `My Orders` kiểm thử chức năng quản lý đơn hàng của Custome
 - Xem chi tiết một đơn hàng theo ID.
 - Kiểm tra dữ liệu đơn hàng và các OrderItem trong kết quả trả về.
 
-Các requests trong hai nhóm `Orders` và `My Orders` sử dụng `customerAccessToken`. Nhóm `My Orders` sử dụng dữ liệu đơn hàng được tạo từ bước Checkout trước đó.
+Các requests Checkout trong nhóm `Orders` và các requests trong nhóm `My Orders` sử dụng `customerAccessToken`. Nhóm `Orders` có các requests cập nhật Product sử dụng `adminAccessToken`. Nhóm `My Orders` sử dụng dữ liệu đơn hàng được tạo từ bước Checkout trước đó.
 
 **Lưu ý về xác thực:**
 

@@ -3,10 +3,10 @@
 | Item                    | Description                                                                                                                                                                                                                                                                      |
 |-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Người lập               | Nguyễn Minh Quân                                                                                                                                                                                                                                                                 |
-| Ngày cập nhật           | 02/12/2026                                                                                                                                                                                                                                                                       |
+| Ngày cập nhật           | 17/12/2026                                                                                                                                                                                                                                                                       |
 | Căn cứ                  | `requirement-specification.md`, `api-specification.md`, `entity-relationship-diagram.md`, `class-diagram.md`, `coding-convention.md`, `git-convention.md`, `environment-setup.md`, `uoc-luong-dau-viec-tuan-2-6.md`, Kế hoạch Tuần 2, Review Tuần 3 lần 1 và Review Tuần 3 lần 2 |
 | Feedback được đối chiếu | K-01 đến K-08                                                                                                                                                                                                                                                                    |
-| Quyết định áp dụng      | D-11, D-12, D-13, D-14                                                                                                                                                                                                                                                                 |
+| Quyết định áp dụng      | D-11, D-12, D-13, D-14                                                                                                                                                                                                                                                           |
 
 ------------------------------------------------------------------------
 
@@ -87,7 +87,7 @@ Theo quyết định D-11, 9 giờ chuyển sang Tuần 4 được xác định 
 Nguyên tắc:
 
 1.  Giữ nguyên baseline toàn dự án **208 giờ**.
-2.  Khối lượng thực hiện trong Tuần 3 là **40 giờ**, không phải 58 giờ.
+2.  Mức phân bổ thời gian thực hiện trong Tuần 3 là **40 giờ**, không phải 58 giờ.
 3.  Hai task CORS và API Test Setup vẫn được tính trong khối lượng Tuần
     3.
 4.  Cancel Order (4h), Edge Cases (2h) và Unit Test tổng hợp (3h) được
@@ -99,11 +99,11 @@ Nguyên tắc:
 7.  Không tính trùng thời gian giữa các tuần.
 8.  Ưu tiên hoàn thành các API cần thiết để Frontend tích hợp trong Tuần
     4.
-9.  Theo dõi Actual Time theo từng task. Không tự điền Actual Time khi
-    chưa có số liệu thực tế.
-10. Theo file ước lượng đã cập nhật, Actual Time đã ghi nhận cho CORS là
-    **0.5h**, API Test Setup là **0.5h** và Spring Security là **3h**;
-    các task chưa thực hiện tiếp tục để `Chưa ghi nhận`.
+9. Theo dõi Actual Time theo từng task; chỉ ghi nhận khi có số liệu thực
+   tế.
+10. Actual Time của các task Tuần 3 đã hoàn thành được cập nhật trong file
+    `uoc-luong-dau-viec-tuan-2-6.md`; tổng Actual Time Tuần 3 là **44.5h**,
+    gồm **35h triển khai** và **9.5h sửa theo review**.
 
 ### 1.3. Các nội dung không triển khai đầy đủ trong Tuần 3
 
@@ -457,6 +457,8 @@ thiện kiểm thử Authentication/Authorization:
   các request trong folder Admin sử dụng Bearer Token.
 - Không có secret thật trong Git.
 
+**Trạng thái:** Đã hoàn thành và merge vào `main` ngày **02/12/2026** qua [PR #17](https://github.com/MinhQuan2k3/mini-ecommerce/pull/17).
+
 ### Giai đoạn 4 — Cart và Cart Validation (9h)
 
 **Nhánh đề xuất:** `feature/backend-cart`
@@ -559,6 +561,8 @@ Thực hiện trong cùng PR Cart, không tạo PR tài liệu riêng.
 **Nghiệm thu tài liệu:** API Specification §9.2, Change Log và Cart
 implementation mô tả thống nhất quy tắc cộng dồn và xử lý
 `409 Conflict`.
+
+**Trạng thái:** Đã hoàn thành và merge vào `main` ngày **07/12/2026** qua [PR #19](https://github.com/MinhQuan2k3/mini-ecommerce/pull/19).
 
 ### Giai đoạn 5 — Checkout và Inventory Transaction (11h)
 
@@ -674,6 +678,8 @@ race condition.
 - Transaction rollback đúng khi có lỗi.
 - Có Unit Test và Integration Test phù hợp.
 
+**Trạng thái:** Đã hoàn thành và merge vào `main` ngày **10/12/2026** qua [PR #20](https://github.com/MinhQuan2k3/mini-ecommerce/pull/20).
+
 ### Giai đoạn 6 — Customer Order và Public Product Search (6h)
 
 **Phạm vi PR:** My Orders + Product Search.
@@ -756,6 +762,8 @@ race condition.
 - `feat: add public product search and filtering`
 - `test: add customer order and product search tests`
 
+**Trạng thái:** Đã hoàn thành và merge vào `main` ngày **16/12/2026** qua [PR #21](https://github.com/MinhQuan2k3/mini-ecommerce/pull/21).
+
 ### Giai đoạn 7 — API Test và kiểm tra tích hợp (2h)
 
 **Branch/PR:** Không tạo branch hoặc PR độc lập cho Giai đoạn 7.
@@ -787,6 +795,8 @@ trì hoãn các kiểm thử bắt buộc của Cart hoặc Checkout.
 6.  Không lưu mật khẩu thật hoặc token thật trong Git.
 7.  Ghi nhận kết quả kiểm thử.
 
+**Trạng thái:** Đã hoàn thành ngày **16/12/2026** trong phạm vi [PR #21](https://github.com/MinhQuan2k3/mini-ecommerce/pull/21); không tạo PR riêng cho Giai đoạn 7.
+
 **Nghiệm thu:**
 
 - Postman collection được cập nhật theo endpoint đã triển khai.
@@ -814,33 +824,20 @@ merge vào `main` lần lượt ngày 20/11/2026 và 23/11/2026.
 
 ### 4.2. Nhóm branch và lịch hoàn thành dự kiến
 
-| Branch                                                                 | Nhóm công việc                                                                  | Estimate liên quan | Ngày hoàn thành dự kiến |
-|------------------------------------------------------------------------|---------------------------------------------------------------------------------|-------------------:|-------------------------|
-| `feature/backend-jwt-authorization`                                    | JWT + Login + `/auth/me` + Authorization                                       |                 7h | 01/12/2026              |
-| `feature/backend-cart`                                                 | Cart + Cart Validation + cập nhật API Spec §9.2 (D-13)                         |                 9h | 03/12/2026              |
-| `feature/backend-checkout`                                              | Checkout + Inventory Transaction                                               |                11h | 07/12/2026              |
-| `feature/backend-customer-order-product-search`                         | Customer Order + Product Search + API Test tổng hợp                             |             6h + 2h | 09/12/2026              |
+| Branch | Nhóm công việc | Estimate liên quan | Ngày hoàn thành dự kiến | PR thực tế | Ngày merge thực tế |
+|---|---|---:|---|---|---|
+| `feature/backend-jwt-authorization` | JWT + Login + `/auth/me` + Authorization | 7h | 01/12/2026 | [#17](https://github.com/MinhQuan2k3/mini-ecommerce/pull/17) | 02/12/2026 |
+| `feature/backend-cart` | Cart + Cart Validation + cập nhật API Spec §9.2 (D-13) | 9h | 03/12/2026 | [#19](https://github.com/MinhQuan2k3/mini-ecommerce/pull/19) | 07/12/2026 |
+| `feature/backend-checkout` | Checkout + Inventory Transaction | 11h | 07/12/2026 | [#20](https://github.com/MinhQuan2k3/mini-ecommerce/pull/20) | 10/12/2026 |
+| `feature/backend-customer-order-product-search` | Customer Order + Product Search + API Test tổng hợp | 6h + 2h | 09/12/2026 | [#21](https://github.com/MinhQuan2k3/mini-ecommerce/pull/21) | 16/12/2026 |
 
-PR #14 (CORS + API Test Setup) và PR #15 (Spring Security) đã merge lần
-lượt ngày 20/11/2026 và 23/11/2026; thông tin thực tế được ghi nhận tại
-§4.1. Các branch trong bảng là nhóm công việc dự kiến, không gán trước
-số PR vì số PR thực tế phụ thuộc vào thứ tự tạo Pull Request.
+PR #14 (CORS + API Test Setup) và PR #15 (Spring Security) đã merge lần lượt ngày 20/11/2026 và 23/11/2026. Các PR nghiệp vụ từ Giai đoạn 3 đến Giai đoạn 7 được đối chiếu theo bảng trên. Giai đoạn 6 và Giai đoạn 7 cùng được hoàn thành trong PR #21; không tạo PR riêng cho Giai đoạn 7.
 
-**Mốc kiểm tra tiến độ 03/12/2026:** rà soát trạng thái merge của
-`feature/backend-jwt-authorization` và `feature/backend-cart`. Nếu một
-trong hai branch chưa được merge, cần đánh giá lại lịch các công việc
-tiếp theo. Theo D-06, điều chỉnh ngày hoàn thành tương ứng; không tự ý
-giảm estimate hoặc cắt phạm vi chức năng.
+**Mốc kiểm tra tiến độ 03/12/2026:** rà soát trạng thái merge của `feature/backend-jwt-authorization` và `feature/backend-cart`. PR #17 đã merge ngày 02/12/2026; PR #19 merge ngày 07/12/2026.
 
-Giai đoạn 7 (API Test 2h) không tạo branch hoặc PR riêng: request Postman
-được cập nhật trong các PR chức năng tương ứng; sau khi các nhóm nghiệp
-vụ được tích hợp, thực hiện kiểm tra API tổng hợp và ghi nhận kết quả
-cùng branch `feature/backend-customer-order-product-search`, mục tiêu
-hoàn tất ngày 09/12/2026.
+Giai đoạn 7 (API Test 2h) không tạo branch hoặc PR riêng: request Postman được cập nhật trong các PR chức năng tương ứng; kiểm tra API tổng hợp và Integration Test được ghi nhận cùng PR #21, merge ngày 16/12/2026.
 
-Theo D-14, Tuần 3 kết thúc ngày 09/12/2026; Tuần 4 (Frontend) bắt đầu
-ngày 10/12/2026. Các tuần tiếp theo được dịch lịch tương ứng. Nếu cần
-sửa code phát sinh từ kiểm thử, tạo branch `fix/` theo Git Convention.
+Theo D-14, Tuần 3 kết thúc theo kế hoạch ngày 09/12/2026. Ngày kết thúc thực tế là **16/12/2026**, trễ 7 ngày so với kế hoạch. Tuần 4 theo lịch thực tế bắt đầu sau khi Tuần 3 hoàn tất. Nếu cần sửa code phát sinh từ kiểm thử, tạo branch `fix/` theo Git Convention.
 
 **Nhóm Admin Order dự kiến ở Tuần 5 (9h):**
 
@@ -925,35 +922,31 @@ API Test ở Giai đoạn 7 là bước kiểm tra bổ sung.
 
 - [x] CORS được cấu hình và kiểm tra preflight request.
 - [x] Spring Security hoạt động đúng với REST API.
-- [ ] JWT được tạo và validate bằng OAuth2 Resource Server + Nimbus.
-- [ ] JWT sử dụng HS256, `sub` là User ID, claim `role` và thời hạn 3600
-  giây.
-- [ ] `POST /auth/login` hoạt động đúng.
-- [ ] `GET /auth/me` trả thông tin User hiện tại từ token.
-- [ ] ADMIN/CUSTOMER được phân quyền đúng.
+- [x] JWT được tạo và validate bằng OAuth2 Resource Server + Nimbus.
+- [x] JWT sử dụng HS256, `sub` là User ID, claim `role` và thời hạn 3600 giây.
+- [x] `POST /auth/login` hoạt động đúng.
+- [x] `GET /auth/me` trả thông tin User hiện tại từ token.
+- [x] ADMIN/CUSTOMER được phân quyền đúng.
 - [x] Response lỗi 401/403 đúng JSON format.
-- [ ] Customer chỉ thao tác trên Cart của mình.
-- [ ] Cart validation hoạt động đúng.
-- [ ] Thêm Product đã có trong Cart cộng dồn quantity theo D-13.
-- [ ] Quantity vượt stock bị từ chối với 409 và không lưu dữ liệu vượt
-  stock.
-- [ ] Cart trả đúng `available`, `unavailableReason`, `subtotal`,
-  `totalAmount`, `checkoutAllowed`.
-- [ ] Checkout tạo Order và OrderItem đúng snapshot.
-- [ ] Tổng tiền được tính từ dữ liệu hợp lệ.
-- [ ] Inventory Transaction không làm stock âm.
-- [ ] Checkout rollback toàn bộ khi có lỗi.
-- [ ] Customer xem được danh sách và chi tiết Order của mình.
-- [ ] Public Product Search hỗ trợ search/filter/sort/pagination.
-- [ ] Product list chỉ hiển thị Product ACTIVE.
-- [ ] Unit Test trong từng PR chạy đạt.
-- [ ] Integration Test kiểm tra Checkout rollback khi không đủ stock.
-- [ ] API Test được thực hiện và ghi nhận kết quả.
-- [ ] Không có secret trong Git.
-- [ ] `.\mvnw.cmd clean test` chạy thành công.
-- [ ] Actual Time được ghi nhận cho task đã thực hiện.
-- [ ] Task chuyển sang Tuần 4 và Tuần 5 được cập nhật trong file ước
-  lượng, không tính giờ trùng lặp.
+- [x] Customer chỉ thao tác trên Cart của mình.
+- [x] Cart validation hoạt động đúng.
+- [x] Thêm Product đã có trong Cart cộng dồn quantity theo D-13.
+- [x] Quantity vượt stock bị từ chối với 409 và không lưu dữ liệu vượt stock.
+- [x] Cart trả đúng `available`, `unavailableReason`, `subtotal`, `totalAmount`, `checkoutAllowed`.
+- [x] Checkout tạo Order và OrderItem đúng snapshot.
+- [x] Tổng tiền được tính từ dữ liệu hợp lệ.
+- [x] Inventory Transaction không làm stock âm.
+- [x] Checkout rollback toàn bộ khi có lỗi.
+- [x] Customer xem được danh sách và chi tiết Order của mình.
+- [x] Public Product Search hỗ trợ search/filter/sort/pagination.
+- [x] Product list chỉ hiển thị Product ACTIVE.
+- [x] Unit Test trong từng PR chạy đạt.
+- [x] Integration Test kiểm tra Checkout rollback khi không đủ stock.
+- [x] API Test được thực hiện và ghi nhận kết quả.
+- [x] Không phát hiện secret thực tế hard-code trong các file được Git theo dõi qua kiểm tra từ khóa.
+- [x] `.\backend\mvnw.cmd clean test` chạy thành công: 163 tests, 0 failures, 0 errors, 0 skipped.
+- [x] Actual Time được ghi nhận cho task đã thực hiện.
+- [x] Task chuyển sang Tuần 4 và Tuần 5 được cập nhật trong file ước lượng, không tính giờ trùng lặp.
 
 ### 5.3. Các nội dung không phải điều kiện hoàn thành Tuần 3
 
@@ -1003,7 +996,7 @@ khỏi baseline dự án.
 - Tổng trước phân bổ: 58h.
 - Chuyển Cancel Order + Edge Cases + Unit Test tổng hợp sang Tuần 4: 9h.
 - Chuyển nhóm Admin Order sang Tuần 5: 9h.
-- Khối lượng thực hiện trong Tuần 3: **58 − 9 − 9 = 40h**.
+- Mức phân bổ thời gian thực hiện trong Tuần 3: **58 − 9 − 9 = 40h**.
 
 **Lưu ý:** Tổng baseline toàn dự án giữ nguyên 208h. Việc thay đổi tuần
 thực hiện không đồng nghĩa với việc giảm hoặc loại bỏ estimate của task.
@@ -1062,6 +1055,27 @@ Các endpoint dưới đây ghi tương đối so với prefix `/api`.
 - Nếu phát sinh thay đổi estimate hoặc phạm vi, phải ghi lý do trong
   Change Log.
 
+#### Tổng kết kết quả Tuần 3
+
+| Chỉ tiêu | Kế hoạch | Thực tế |
+|---|---:|---:|
+| Ngày kết thúc | 09/12/2026 | 16/12/2026 |
+| Mức phân bổ thời gian thực hiện | 40h | 44.5h |
+| Thời gian triển khai | — | 35h |
+| Thời gian sửa theo review | — | 9.5h |
+
+- Tuần 3 hoàn thành muộn **7 ngày theo lịch** so với D-14.
+- Tổng Actual Time là **44.5h**, vượt mức phân bổ 40h là **4.5h (11.25%)**.
+- Riêng thời gian triển khai là **35h**, thấp hơn mức phân bổ 40h; phần chênh lệch phát sinh chủ yếu từ 9.5h sửa theo review.
+- Baseline Estimate 56h và tổng khối lượng trước phân bổ 58h vẫn được giữ nguyên; không điều chỉnh ngược Estimate theo Actual Time.
+
+**Bài học rút ra:**
+
+1. Cần tính cả thời gian review và sửa review khi lập lịch hoàn thành PR, không chỉ tính thời gian triển khai code.
+2. Postman Collection Runner cần được kiểm tra theo đúng thứ tự chạy toàn bộ collection; Register Customer phải chạy trước Login Customer, đồng thời cần kiểm tra lại thứ tự request sau khi kéo thả, bỏ chọn hoặc chạy Rerun.
+3. Nên cập nhật README, API Specification, Postman Collection và checklist nghiệm thu đồng bộ với code trong từng PR để giảm số vòng review.
+4. Khi một task phát sinh nhiều vấn đề review, cần ghi nhận Actual Time riêng thay vì gộp vào thời gian triển khai ban đầu.
+
 ### 7.4. Các quyết định áp dụng (D-11 → D-14)
 
 | Mã quyết định | Nội dung đã thống nhất                                                                                                                                                                                                  | Vị trí áp dụng trong kế hoạch  |
@@ -1081,7 +1095,8 @@ Các endpoint dưới đây ghi tương đối so với prefix `/api`.
 | 2026-11-25 | L-05      | §3 Giai đoạn 4.E; §7; §7.1; §7.4  | Bổ sung bước cập nhật API Specification §9.2 và Change Log theo D-13; đổi §7 thành bảng đối chiếu feedback K-01–K-08, tách riêng danh mục quyết định D-11–D-13. |
 | 2026-11-25 | U-03, D-14 | §1.1; §4.2; §7.4 | Điều chỉnh thời gian Tuần 3 đến 09/12/2026 (16 ngày làm việc); thay số PR dự kiến bằng tên branch; bổ sung lịch merge dự kiến, mốc kiểm tra 03/12 và thời điểm bắt đầu Tuần 4 ngày 10/12/2026. |
 | 2026-11-25 | U-04 | §3 Giai đoạn 3.D–E; Nghiệm thu Giai đoạn 3 | Bổ sung các việc chuyển tiếp M-01, Q-01, Q-02 và Postman Login/Bearer Token từ review PR #15; làm rõ ADMIN gọi `/cart/**` và `/orders/**` nhận `403 Forbidden`; bổ sung tiêu chí Postman Runner bao gồm folder Admin. |
-
+| 2026-12-02 | Z-03 | Header; §1.1; §4.1; §3 Giai đoạn 5.D; Change Log | Cập nhật ngày sửa tài liệu và các nội dung theo review Z-03. |
+| 2026-12-17 | DC-01 | Header; §3 Giai đoạn 3–7; §7.3; Change Log | Cập nhật ngày sửa tài liệu; ghi nhận trạng thái merge PR #17, #19, #20, #21; tổng kết ngày hoàn thành, Actual Time và bài học Tuần 3; hoàn tất DC-01. |
 ------------------------------------------------------------------------
 
 *File này là kế hoạch Tuần 3 đã được điều chỉnh theo feedback K-01 đến
