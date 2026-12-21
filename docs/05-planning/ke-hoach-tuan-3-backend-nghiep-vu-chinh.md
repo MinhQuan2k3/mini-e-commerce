@@ -102,8 +102,8 @@ Nguyên tắc:
 9. Theo dõi Actual Time theo từng task; chỉ ghi nhận khi có số liệu thực
    tế.
 10. Actual Time của các task Tuần 3 đã hoàn thành được cập nhật trong file
-    `uoc-luong-dau-viec-tuan-2-6.md`; tổng Actual Time Tuần 3 là **44.5h**,
-    gồm **35h triển khai** và **9.5h sửa theo review**.
+    `uoc-luong-dau-viec-tuan-2-6.md`; tổng Actual Time Tuần 3 là **46h**,
+    gồm **35h triển khai** và **11h sửa theo review**.
 
 ### 1.3. Các nội dung không triển khai đầy đủ trong Tuần 3
 
@@ -837,7 +837,7 @@ PR #14 (CORS + API Test Setup) và PR #15 (Spring Security) đã merge lần lư
 
 Giai đoạn 7 (API Test 2h) không tạo branch hoặc PR riêng: request Postman được cập nhật trong các PR chức năng tương ứng; kiểm tra API tổng hợp và Integration Test được ghi nhận cùng PR #21, merge ngày 16/12/2026.
 
-Theo D-14, Tuần 3 kết thúc theo kế hoạch ngày 09/12/2026. Ngày kết thúc thực tế là **16/12/2026**, trễ 7 ngày so với kế hoạch. Tuần 4 theo lịch thực tế bắt đầu sau khi Tuần 3 hoàn tất. Nếu cần sửa code phát sinh từ kiểm thử, tạo branch `fix/` theo Git Convention.
+Theo D-14, Tuần 3 kết thúc theo kế hoạch ngày 09/12/2026. Ngày kết thúc thực tế là **16/12/2026**, trễ **7 ngày lịch (5 ngày làm việc)** so với kế hoạch. Sự cố Postman trong giai đoạn 14–16/12 là nguyên nhân khiến việc hoàn tất kiểm thử và PR #21 kéo dài đến ngày 16/12/2026. Tuần 4 theo lịch thực tế bắt đầu sau khi Tuần 3 hoàn tất. Nếu cần sửa code phát sinh từ kiểm thử, tạo branch `fix/` theo Git Convention.
 
 **Nhóm Admin Order dự kiến ở Tuần 5 (9h):**
 
@@ -1059,14 +1059,20 @@ Các endpoint dưới đây ghi tương đối so với prefix `/api`.
 
 | Chỉ tiêu | Kế hoạch | Thực tế |
 |---|---:|---:|
+| Ngày bắt đầu | 18/11/2026 | 18/11/2026 |
 | Ngày kết thúc | 09/12/2026 | 16/12/2026 |
-| Mức phân bổ thời gian thực hiện | 40h | 44.5h |
+| Số ngày làm việc | 16 ngày | 21 ngày |
+| Mức phân bổ thời gian thực hiện | 40h | — |
 | Thời gian triển khai | — | 35h |
-| Thời gian sửa theo review | — | 9.5h |
+| Thời gian sửa theo review | — | 11h |
+| **Tổng Actual Time** | — | **46h** |
+| Năng lực thực hiện tham chiếu | — | 30h/tuần |
+| Năng lực thực tế quy đổi theo tuần | — | Khoảng 11h/tuần |
 
-- Tuần 3 hoàn thành muộn **7 ngày theo lịch** so với D-14.
-- Tổng Actual Time là **44.5h**, vượt mức phân bổ 40h là **4.5h (11.25%)**.
-- Riêng thời gian triển khai là **35h**, thấp hơn mức phân bổ 40h; phần chênh lệch phát sinh chủ yếu từ 9.5h sửa theo review.
+- Tuần 3 hoàn thành muộn **7 ngày lịch (5 ngày làm việc)** so với kế hoạch D-14.
+- Tổng Actual Time là **46h**, cao hơn mức phân bổ 40h là **6h (15%)**. Trong đó, 35h dành cho triển khai và 11h dành cho sửa theo review.
+- Sự cố Postman trong giai đoạn **14–16/12/2026** là nguyên nhân thực tế khiến Tuần 3 kéo dài đến ngày 16/12. Thời gian xử lý sự cố đã được tính trong 3h sửa review của PR #21, không cộng thêm lần nữa.
+- Giai đoạn thực hiện thực tế kéo dài 21 ngày làm việc. Quy đổi 46h theo 5 ngày làm việc/tuần cho kết quả khoảng **11h/tuần**. Đây là mức trung bình quan sát được trong giai đoạn này, không phải giới hạn năng lực tối đa.
 - Baseline Estimate 56h và tổng khối lượng trước phân bổ 58h vẫn được giữ nguyên; không điều chỉnh ngược Estimate theo Actual Time.
 
 **Bài học rút ra:**
@@ -1075,6 +1081,8 @@ Các endpoint dưới đây ghi tương đối so với prefix `/api`.
 2. Postman Collection Runner cần được kiểm tra theo đúng thứ tự chạy toàn bộ collection; Register Customer phải chạy trước Login Customer, đồng thời cần kiểm tra lại thứ tự request sau khi kéo thả, bỏ chọn hoặc chạy Rerun.
 3. Nên cập nhật README, API Specification, Postman Collection và checklist nghiệm thu đồng bộ với code trong từng PR để giảm số vòng review.
 4. Khi một task phát sinh nhiều vấn đề review, cần ghi nhận Actual Time riêng thay vì gộp vào thời gian triển khai ban đầu.
+5. Cần dự phòng thời gian xử lý sự cố công cụ kiểm thử, đặc biệt khi việc kiểm thử tổng hợp là điều kiện để hoàn tất PR.
+6. Lập lịch Tuần 4 theo năng lực thực tế đo được ở Tuần 3, không theo mức tham chiếu 30h/tuần.
 
 ### 7.4. Các quyết định áp dụng (D-11 → D-14)
 
@@ -1097,6 +1105,7 @@ Các endpoint dưới đây ghi tương đối so với prefix `/api`.
 | 2026-11-25 | U-04 | §3 Giai đoạn 3.D–E; Nghiệm thu Giai đoạn 3 | Bổ sung các việc chuyển tiếp M-01, Q-01, Q-02 và Postman Login/Bearer Token từ review PR #15; làm rõ ADMIN gọi `/cart/**` và `/orders/**` nhận `403 Forbidden`; bổ sung tiêu chí Postman Runner bao gồm folder Admin. |
 | 2026-12-02 | Z-03 | Header; §1.1; §4.1; §3 Giai đoạn 5.D; Change Log | Cập nhật ngày sửa tài liệu và các nội dung theo review Z-03. |
 | 2026-12-17 | DC-01 | Header; §3 Giai đoạn 3–7; §7.3; Change Log | Cập nhật ngày sửa tài liệu; ghi nhận trạng thái merge PR #17, #19, #20, #21; tổng kết ngày hoàn thành, Actual Time và bài học Tuần 3; hoàn tất DC-01. |
+| 2026-12-21 | TK-02 | §1.2; §7.3; Change Log | Bổ sung số ngày làm việc thực tế, cập nhật Actual Time Tuần 3 thành 46h, phân tích nguyên nhân kéo dài tiến độ do sự cố Postman 14–16/12 và rút ra mức năng lực thực tế khoảng 11h/tuần. |
 ------------------------------------------------------------------------
 
 *File này là kế hoạch Tuần 3 đã được điều chỉnh theo feedback K-01 đến
