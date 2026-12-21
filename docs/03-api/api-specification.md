@@ -1079,15 +1079,7 @@ paidAt = NULL
 
 Toàn bộ quá trình Checkout phải được thực hiện trong một database transaction.
 
-Các bước xử lý phải tuân theo thứ tự:
-
-1. Kiểm tra Cart không rỗng và các CartItem hợp lệ.
-2. Tạo Order và OrderItem với thông tin Product được snapshot.
-3. Sắp xếp các CartItem theo `productId` tăng dần trước khi trừ tồn kho để giảm nguy cơ deadlock.
-4. Trừ tồn kho từng Product bằng conditional update. Chỉ cập nhật khi Product đang `ACTIVE` và `stockQuantity` hiện tại lớn hơn hoặc bằng số lượng cần trừ.
-5. Cập nhật `updatedAt` của Product khi trừ tồn kho thành công.
-6. Chỉ xóa CartItem sau khi tất cả thao tác trừ tồn kho và lưu Order, OrderItem thành công.
-7. Commit transaction.
+Thứ tự xử lý nghiệp vụ Checkout được mô tả tại mục **Description** phía trên. Các quy tắc transaction bổ sung bao gồm conditional stock update, xử lý kết quả cập nhật tồn kho và rollback toàn bộ transaction khi có lỗi.
 
 Conditional stock update:
 
@@ -2587,3 +2579,4 @@ api-specification.md
 | 2026-12-03 | D-13 | §9.2 | Bổ sung quy tắc cộng dồn quantity khi thêm Product đã tồn tại trong Cart; kiểm tra tồn kho trên quantity sau cộng dồn và không thay đổi dữ liệu khi vượt stock. |
 | 2026-12-08 | CO-02 | §10.1, §11.2, Change Log | Bổ sung quy tắc validation thông tin giao hàng và giới hạn độ dài các trường; loại bỏ `customerId` khỏi response xem Order của Customer vì Customer chỉ được truy cập Order của chính mình; làm rõ Transaction Rule với conditional stock update, thứ tự xử lý tồn kho và rollback toàn bộ khi Checkout thất bại. |
 | 2026-12-17 | MO-03, CO-08 | §7.1, §10.1, §11.1, Change Log | Bổ sung các trường sort hợp lệ và giá trị mặc định cho Product List, My Orders; điều chỉnh thứ tự các bước Checkout theo implementation và làm rõ cơ chế transaction rollback. |
+| 2026-12-21 | TK-01 | §10.1, Change Log | Loại bỏ danh sách thứ tự xử lý Checkout bị trùng lặp trong Transaction Rule; thống nhất nguồn mô tả trình tự nghiệp vụ tại mục Description. |
