@@ -457,7 +457,7 @@ thiện kiểm thử Authentication/Authorization:
   các request trong folder Admin sử dụng Bearer Token.
 - Không có secret thật trong Git.
 
-**Trạng thái:** Đã hoàn thành và merge vào `main` ngày **02/12/2026** qua [PR #17](https://github.com/MinhQuan2k3/mini-ecommerce/pull/17).
+**Trạng thái:** Đã hoàn thành và merge vào `main` ngày **02/12/2026** qua [PR #17](https://github.com/MinhQuan2k3/mini-e-commerce/pull/17).
 
 ### Giai đoạn 4 — Cart và Cart Validation (9h)
 
@@ -562,7 +562,7 @@ Thực hiện trong cùng PR Cart, không tạo PR tài liệu riêng.
 implementation mô tả thống nhất quy tắc cộng dồn và xử lý
 `409 Conflict`.
 
-**Trạng thái:** Đã hoàn thành và merge vào `main` ngày **07/12/2026** qua [PR #19](https://github.com/MinhQuan2k3/mini-ecommerce/pull/19).
+**Trạng thái:** Đã hoàn thành và merge vào `main` ngày **07/12/2026** qua [PR #19](https://github.com/MinhQuan2k3/mini-e-commerce/pull/19).
 
 ### Giai đoạn 5 — Checkout và Inventory Transaction (11h)
 
@@ -678,7 +678,7 @@ race condition.
 - Transaction rollback đúng khi có lỗi.
 - Có Unit Test và Integration Test phù hợp.
 
-**Trạng thái:** Đã hoàn thành và merge vào `main` ngày **10/12/2026** qua [PR #20](https://github.com/MinhQuan2k3/mini-ecommerce/pull/20).
+**Trạng thái:** Đã hoàn thành và merge vào `main` ngày **10/12/2026** qua [PR #20](https://github.com/MinhQuan2k3/mini-e-commerce/pull/20).
 
 ### Giai đoạn 6 — Customer Order và Public Product Search (6h)
 
@@ -762,7 +762,7 @@ race condition.
 - `feat: add public product search and filtering`
 - `test: add customer order and product search tests`
 
-**Trạng thái:** Đã hoàn thành và merge vào `main` ngày **16/12/2026** qua [PR #21](https://github.com/MinhQuan2k3/mini-ecommerce/pull/21).
+**Trạng thái:** Đã hoàn thành và merge vào `main` ngày **16/12/2026** qua [PR #21](https://github.com/MinhQuan2k3/mini-e-commerce/pull/21).
 
 ### Giai đoạn 7 — API Test và kiểm tra tích hợp (2h)
 
@@ -795,7 +795,7 @@ trì hoãn các kiểm thử bắt buộc của Cart hoặc Checkout.
 6.  Không lưu mật khẩu thật hoặc token thật trong Git.
 7.  Ghi nhận kết quả kiểm thử.
 
-**Trạng thái:** Đã hoàn thành ngày **16/12/2026** trong phạm vi [PR #21](https://github.com/MinhQuan2k3/mini-ecommerce/pull/21); không tạo PR riêng cho Giai đoạn 7.
+**Trạng thái:** Đã hoàn thành ngày **16/12/2026** trong phạm vi [PR #21](https://github.com/MinhQuan2k3/mini-e-commerce/pull/21); không tạo PR riêng cho Giai đoạn 7.
 
 **Nghiệm thu:**
 
@@ -826,10 +826,10 @@ merge vào `main` lần lượt ngày 20/11/2026 và 23/11/2026.
 
 | Branch | Nhóm công việc | Estimate liên quan | Ngày hoàn thành dự kiến | PR thực tế | Ngày merge thực tế |
 |---|---|---:|---|---|---|
-| `feature/backend-jwt-authorization` | JWT + Login + `/auth/me` + Authorization | 7h | 01/12/2026 | [#17](https://github.com/MinhQuan2k3/mini-ecommerce/pull/17) | 02/12/2026 |
-| `feature/backend-cart` | Cart + Cart Validation + cập nhật API Spec §9.2 (D-13) | 9h | 03/12/2026 | [#19](https://github.com/MinhQuan2k3/mini-ecommerce/pull/19) | 07/12/2026 |
-| `feature/backend-checkout` | Checkout + Inventory Transaction | 11h | 07/12/2026 | [#20](https://github.com/MinhQuan2k3/mini-ecommerce/pull/20) | 10/12/2026 |
-| `feature/backend-customer-order-product-search` | Customer Order + Product Search + API Test tổng hợp | 6h + 2h | 09/12/2026 | [#21](https://github.com/MinhQuan2k3/mini-ecommerce/pull/21) | 16/12/2026 |
+| `feature/backend-jwt-authorization` | JWT + Login + `/auth/me` + Authorization | 7h | 01/12/2026 | [#17](https://github.com/MinhQuan2k3/mini-e-commerce/pull/17) | 02/12/2026 |
+| `feature/backend-cart` | Cart + Cart Validation + cập nhật API Spec §9.2 (D-13) | 9h | 03/12/2026 | [#19](https://github.com/MinhQuan2k3/mini-e-commerce/pull/19) | 07/12/2026 |
+| `feature/backend-checkout` | Checkout + Inventory Transaction | 11h | 07/12/2026 | [#20](https://github.com/MinhQuan2k3/mini-e-commerce/pull/20) | 10/12/2026 |
+| `feature/backend-customer-order-product-search` | Customer Order + Product Search + API Test tổng hợp | 6h + 2h | 09/12/2026 | [#21](https://github.com/MinhQuan2k3/mini-e-commerce/pull/21) | 16/12/2026 |
 
 PR #14 (CORS + API Test Setup) và PR #15 (Spring Security) đã merge lần lượt ngày 20/11/2026 và 23/11/2026. Các PR nghiệp vụ từ Giai đoạn 3 đến Giai đoạn 7 được đối chiếu theo bảng trên. Giai đoạn 6 và Giai đoạn 7 cùng được hoàn thành trong PR #21; không tạo PR riêng cho Giai đoạn 7.
 
@@ -1106,6 +1106,7 @@ Các endpoint dưới đây ghi tương đối so với prefix `/api`.
 | 2026-12-02 | Z-03 | Header; §1.1; §4.1; §3 Giai đoạn 5.D; Change Log | Cập nhật ngày sửa tài liệu và các nội dung theo review Z-03. |
 | 2026-12-17 | DC-01 | Header; §3 Giai đoạn 3–7; §7.3; Change Log | Cập nhật ngày sửa tài liệu; ghi nhận trạng thái merge PR #17, #19, #20, #21; tổng kết ngày hoàn thành, Actual Time và bài học Tuần 3; hoàn tất DC-01. |
 | 2026-12-21 | TK-02 | §1.2; §7.3; Change Log | Bổ sung số ngày làm việc thực tế, cập nhật Actual Time Tuần 3 thành 46h, phân tích nguyên nhân kéo dài tiến độ do sự cố Postman 14–16/12 và rút ra mức năng lực thực tế khoảng 11h/tuần. |
+| 2026-12-21 | TK-03 | §3; §4.2; Change Log | Sửa các URL Pull Request sử dụng sai tên repository từ `mini-ecommerce` thành `mini-e-commerce`. |
 ------------------------------------------------------------------------
 
 *File này là kế hoạch Tuần 3 đã được điều chỉnh theo feedback K-01 đến
