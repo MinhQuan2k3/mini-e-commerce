@@ -240,6 +240,68 @@ public class OrderService {
         }
     }
 
+    @Transactional
+    public OrderDetailResponse cancelOrder(
+            Long customerId,
+            Long orderId
+    ) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Order not found with id: " + orderId
+                ));
+
+        if (!order.getCustomer().getId().equals(customerId)) {
+            throw new AccessDeniedException(
+                    "You do not have permission to cancel this order"
+            );
+        }
+
+        int updatedRows = orderRepository.cancelPendingOrder(
+                orderId,
+                customerId,
+                OrderStatus.PENDING,
+                OrderStatus.CANCELLED
+        );
+
+        if (updatedRows != 1) {
+            throw new ConflictException(
+                    "Only pending orders can be cancelled"
+            );
+        }
+
+        List<OrderItem> orderItems =
+                orderItemRepository.findAllByOrderIdOrderByIdAsc(orderId);
+
+        for (OrderItem orderItem : orderItems) {
+            Long productId = orderItem.getProduct().getId();
+
+            int restoredRows = productRepository.restoreStock(
+                    productId,
+                    orderItem.getQuantity()
+            );
+
+            if (restoredRows != 1) {
+                throw new ResourceNotFoundException(
+                        "Product not found with id: " + productId
+                );
+            }
+        }
+
+        Order cancelledOrder = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Order not found with id: " + orderId
+                ));
+
+        log.info(
+                "Order cancelled: orderId={}, customerId={}, itemCount={}",
+                orderId,
+                customerId,
+                orderItems.size()
+        );
+
+        return OrderDetailResponse.from(cancelledOrder, orderItems);
+    }
+
     private void validateCartItems(List<CartItem> cartItems) {
         for (CartItem cartItem : cartItems) {
             Product product = cartItem.getProduct();
