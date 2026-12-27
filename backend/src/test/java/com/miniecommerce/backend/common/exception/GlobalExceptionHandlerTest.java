@@ -53,6 +53,16 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void shouldReturn403WhenForbiddenExceptionOccurs() throws Exception {
+        mockMvc.perform(get("/test/forbidden"))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("You do not have permission"))
+                .andExpect(jsonPath("$.errors.length()").value(0));
+    }
+
+    @Test
     void shouldReturn404WhenResourceNotFoundExceptionOccurs() throws Exception {
         mockMvc.perform(get("/test/not-found"))
                 .andExpect(status().isNotFound())
@@ -129,6 +139,11 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/test/unauthorized")
         public void unauthorized() {
             throw new UnauthorizedException("Invalid credentials");
+        }
+
+        @GetMapping("/test/forbidden")
+        public void forbidden() {
+            throw new ForbiddenException("You do not have permission");
         }
 
         @GetMapping("/test/not-found")

@@ -6,6 +6,7 @@ import com.miniecommerce.backend.cart.repository.CartItemRepository;
 import com.miniecommerce.backend.cart.repository.CartRepository;
 import com.miniecommerce.backend.common.exception.BadRequestException;
 import com.miniecommerce.backend.common.exception.ConflictException;
+import com.miniecommerce.backend.common.exception.ForbiddenException;
 import com.miniecommerce.backend.common.exception.ResourceNotFoundException;
 import com.miniecommerce.backend.common.response.PageResponse;
 import com.miniecommerce.backend.order.dto.CheckoutRequest;
@@ -27,7 +28,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.AccessDeniedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -629,7 +629,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void shouldThrowAccessDeniedExceptionWhenOrderBelongsToAnotherCustomer() {
+    void shouldThrowForbiddenExceptionWhenOrderBelongsToAnotherCustomer() {
         Long anotherCustomerId = 2L;
 
         Order order = mock(Order.class);
@@ -642,7 +642,7 @@ class OrderServiceTest {
                 .thenReturn(Optional.of(order));
 
         assertThrows(
-                AccessDeniedException.class,
+                ForbiddenException.class,
                 () -> orderService.getOrderById(CUSTOMER_ID, ORDER_ID)
         );
 
@@ -750,7 +750,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void shouldThrowAccessDeniedExceptionWhenCancellingAnotherCustomersOrder() {
+    void shouldThrowForbiddenExceptionWhenCancellingAnotherCustomersOrder() {
         Order order = createOrderMock(
                 OrderStatus.PENDING,
                 2L
@@ -760,7 +760,7 @@ class OrderServiceTest {
                 .thenReturn(Optional.of(order));
 
         assertThrows(
-                AccessDeniedException.class,
+                ForbiddenException.class,
                 () -> orderService.cancelOrder(CUSTOMER_ID, ORDER_ID)
         );
 

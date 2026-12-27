@@ -6,6 +6,7 @@ import com.miniecommerce.backend.cart.repository.CartItemRepository;
 import com.miniecommerce.backend.cart.repository.CartRepository;
 import com.miniecommerce.backend.common.exception.BadRequestException;
 import com.miniecommerce.backend.common.exception.ConflictException;
+import com.miniecommerce.backend.common.exception.ForbiddenException;
 import com.miniecommerce.backend.common.exception.ResourceNotFoundException;
 import com.miniecommerce.backend.common.response.PageResponse;
 import com.miniecommerce.backend.order.dto.CheckoutRequest;
@@ -27,7 +28,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -212,7 +212,7 @@ public class OrderService {
                 ));
 
         if (!order.getCustomer().getId().equals(customerId)) {
-            throw new AccessDeniedException(
+            throw new ForbiddenException(
                     "You do not have permission to access this order"
             );
         }
@@ -251,7 +251,7 @@ public class OrderService {
                 ));
 
         if (!order.getCustomer().getId().equals(customerId)) {
-            throw new AccessDeniedException(
+            throw new ForbiddenException(
                     "You do not have permission to cancel this order"
             );
         }
