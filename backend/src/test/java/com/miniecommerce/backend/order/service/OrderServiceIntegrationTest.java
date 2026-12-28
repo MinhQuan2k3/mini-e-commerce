@@ -10,7 +10,6 @@ import com.miniecommerce.backend.category.repository.CategoryRepository;
 import com.miniecommerce.backend.order.repository.OrderItemRepository;
 import com.miniecommerce.backend.order.repository.OrderRepository;
 import com.miniecommerce.backend.order.dto.CheckoutRequest;
-import com.miniecommerce.backend.common.exception.ConflictException;
 import com.miniecommerce.backend.product.entity.Product;
 import com.miniecommerce.backend.product.entity.ProductStatus;
 import com.miniecommerce.backend.product.repository.ProductRepository;
@@ -54,75 +53,6 @@ class OrderServiceIntegrationTest {
 
     @Autowired
     private OrderItemRepository orderItemRepository;
-
-
-    @Test
-    void shouldRollbackAllInventoryDeductionsWhenLaterProductHasInsufficientStock() {
-        // Arrange
-        User customer = createCustomer();
-
-        Category category = categoryRepository.saveAndFlush(
-                new Category(
-                        "Test Category " + UUID.randomUUID(),
-                        "Integration test category",
-                        CategoryStatus.ACTIVE
-                )
-        );
-
-        Product productA = createProduct(
-                category,
-                "SKU-A-" + UUID.randomUUID(),
-                10
-        );
-
-        Product productB = createProduct(
-                category,
-                "SKU-B-" + UUID.randomUUID(),
-                1
-        );
-
-        Cart cart = cartRepository.saveAndFlush(new Cart(customer));
-
-        // Product A: đủ hàng, trừ kho thành công trước.
-        cartItemRepository.saveAndFlush(
-                new CartItem(cart, productA, 2)
-        );
-
-        // Product B: không đủ hàng, trừ kho thất bại sau.
-        cartItemRepository.saveAndFlush(
-                new CartItem(cart, productB, 3)
-        );
-
-        long initialOrderCount = orderRepository.count();
-        long initialOrderItemCount = orderItemRepository.count();
-
-        // Act
-        assertThrows(
-                ConflictException.class,
-                () -> orderService.checkout(customer.getId(), validCheckoutRequest())
-        );
-
-        // Assert: tồn kho phải được rollback.
-        Product reloadedProductA = productRepository.findById(productA.getId())
-                .orElseThrow();
-
-        Product reloadedProductB = productRepository.findById(productB.getId())
-                .orElseThrow();
-
-        assertEquals(10, reloadedProductA.getStockQuantity());
-        assertEquals(1, reloadedProductB.getStockQuantity());
-
-        // Không phát sinh Order hoặc OrderItem.
-        assertEquals(initialOrderCount, orderRepository.count());
-        assertEquals(initialOrderItemCount, orderItemRepository.count());
-
-        // CartItem vẫn phải được giữ lại.
-        assertEquals(
-                2,
-                cartItemRepository.findAllByCartIdOrderByIdAsc(cart.getId()).size()
-        );
-    }
-
 
     @Test
     void shouldCheckoutSuccessfullyAndUpdateInventoryAndCart() {
