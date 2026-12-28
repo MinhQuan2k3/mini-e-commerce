@@ -696,7 +696,7 @@ class OrderServiceTest {
         )).thenReturn(1);
 
         when(orderItemRepository.findAllByOrderIdOrderByIdAsc(ORDER_ID))
-                .thenReturn(List.of(firstItem, secondItem));
+                .thenReturn(List.of(secondItem, firstItem));
 
         when(productRepository.restoreStock(101L, 2)).thenReturn(1);
         when(productRepository.restoreStock(102L, 3)).thenReturn(1);
@@ -711,11 +711,11 @@ class OrderServiceTest {
         assertEquals(PaymentStatus.UNPAID, response.paymentStatus());
         assertEquals(2, response.items().size());
 
-        assertEquals(101L, response.items().get(0).productId());
-        assertEquals(2, response.items().get(0).quantity());
+        assertEquals(102L, response.items().get(0).productId());
+        assertEquals(3, response.items().get(0).quantity());
 
-        assertEquals(102L, response.items().get(1).productId());
-        assertEquals(3, response.items().get(1).quantity());
+        assertEquals(101L, response.items().get(1).productId());
+        assertEquals(2, response.items().get(1).quantity());
 
         verify(orderRepository).cancelPendingOrder(
                 ORDER_ID,
@@ -724,8 +724,12 @@ class OrderServiceTest {
                 OrderStatus.CANCELLED
         );
 
-        verify(productRepository).restoreStock(101L, 2);
-        verify(productRepository).restoreStock(102L, 3);
+        InOrder inOrder = inOrder(productRepository);
+
+        inOrder.verify(productRepository).restoreStock(101L, 2);
+        inOrder.verify(productRepository).restoreStock(102L, 3);
+
+        verifyNoMoreInteractions(productRepository);
     }
 
     @Test

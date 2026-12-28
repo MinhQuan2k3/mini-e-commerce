@@ -272,7 +272,13 @@ public class OrderService {
         List<OrderItem> orderItems =
                 orderItemRepository.findAllByOrderIdOrderByIdAsc(orderId);
 
-        for (OrderItem orderItem : orderItems) {
+        List<OrderItem> sortedOrderItems = orderItems.stream()
+                .sorted(Comparator.comparing(
+                        orderItem -> orderItem.getProduct().getId()
+                ))
+                .toList();
+
+        for (OrderItem orderItem : sortedOrderItems) {
             Long productId = orderItem.getProduct().getId();
 
             int restoredRows = productRepository.restoreStock(
