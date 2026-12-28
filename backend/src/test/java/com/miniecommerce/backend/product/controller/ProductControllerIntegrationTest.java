@@ -155,6 +155,96 @@ class ProductControllerIntegrationTest {
     }
 
     @Test
+    void shouldTreatPercentAsLiteralCharacterWhenSearchingProducts() throws Exception {
+        Category category = createCategory();
+
+        Product expectedProduct = createProduct(
+                category,
+                "Discount 50%",
+                "Special offer",
+                "SKU-" + UUID.randomUUID(),
+                "100000.00",
+                ProductStatus.ACTIVE
+        );
+
+        createProduct(
+                category,
+                "Discount 500",
+                "Regular offer",
+                "SKU-" + UUID.randomUUID(),
+                "100000.00",
+                ProductStatus.ACTIVE
+        );
+
+        mockMvc.perform(get("/products")
+                        .param("keyword", "%"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].id")
+                        .value(expectedProduct.getId()));
+    }
+
+    @Test
+    void shouldTreatUnderscoreAsLiteralCharacterWhenSearchingProducts() throws Exception {
+        Category category = createCategory();
+
+        Product expectedProduct = createProduct(
+                category,
+                "Model_A",
+                "Special model",
+                "SKU-" + UUID.randomUUID(),
+                "100000.00",
+                ProductStatus.ACTIVE
+        );
+
+        createProduct(
+                category,
+                "ModelXA",
+                "Regular model",
+                "SKU-" + UUID.randomUUID(),
+                "100000.00",
+                ProductStatus.ACTIVE
+        );
+
+        mockMvc.perform(get("/products")
+                        .param("keyword", "_"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].id")
+                        .value(expectedProduct.getId()));
+    }
+
+    @Test
+    void shouldTreatBackslashAsLiteralCharacterWhenSearchingProducts() throws Exception {
+        Category category = createCategory();
+
+        Product expectedProduct = createProduct(
+                category,
+                "Folder\\Backup",
+                "Special folder",
+                "SKU-" + UUID.randomUUID(),
+                "100000.00",
+                ProductStatus.ACTIVE
+        );
+
+        createProduct(
+                category,
+                "FolderBackup",
+                "Regular folder",
+                "SKU-" + UUID.randomUUID(),
+                "100000.00",
+                ProductStatus.ACTIVE
+        );
+
+        mockMvc.perform(get("/products")
+                        .param("keyword", "\\"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].id")
+                        .value(expectedProduct.getId()));
+    }
+
+    @Test
     void shouldFilterProductsByCategory() throws Exception {
         Category firstCategory = createCategory();
         Category secondCategory = createCategory();
