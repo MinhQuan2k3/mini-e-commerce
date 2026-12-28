@@ -6,6 +6,7 @@ import com.miniecommerce.backend.cart.repository.CartItemRepository;
 import com.miniecommerce.backend.cart.repository.CartRepository;
 import com.miniecommerce.backend.common.exception.BadRequestException;
 import com.miniecommerce.backend.common.exception.ConflictException;
+import com.miniecommerce.backend.common.exception.ForbiddenException;
 import com.miniecommerce.backend.common.exception.ResourceNotFoundException;
 import com.miniecommerce.backend.common.response.PageResponse;
 import com.miniecommerce.backend.order.dto.CheckoutRequest;
@@ -27,7 +28,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -212,7 +212,7 @@ public class OrderService {
                 ));
 
         if (!order.getCustomer().getId().equals(customerId)) {
-            throw new AccessDeniedException(
+            throw new ForbiddenException(
                     "You do not have permission to access this order"
             );
         }
@@ -238,6 +238,74 @@ public class OrderService {
                             + "DELIVERED, CANCELLED"
             );
         }
+    }
+
+    @Transactional
+    public OrderDetailResponse cancelOrder(
+            Long customerId,
+            Long orderId
+    ) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Order not found with id: " + orderId
+                ));
+
+        if (!order.getCustomer().getId().equals(customerId)) {
+            throw new ForbiddenException(
+                    "You do not have permission to cancel this order"
+            );
+        }
+
+        int updatedRows = orderRepository.cancelPendingOrder(
+                orderId,
+                customerId,
+                OrderStatus.PENDING,
+                OrderStatus.CANCELLED
+        );
+
+        if (updatedRows != 1) {
+            throw new ConflictException(
+                    "Only pending orders can be cancelled"
+            );
+        }
+
+        List<OrderItem> orderItems =
+                orderItemRepository.findAllByOrderIdOrderByIdAsc(orderId);
+
+        List<OrderItem> sortedOrderItems = orderItems.stream()
+                .sorted(Comparator.comparing(
+                        orderItem -> orderItem.getProduct().getId()
+                ))
+                .toList();
+
+        for (OrderItem orderItem : sortedOrderItems) {
+            Long productId = orderItem.getProduct().getId();
+
+            int restoredRows = productRepository.restoreStock(
+                    productId,
+                    orderItem.getQuantity()
+            );
+
+            if (restoredRows != 1) {
+                throw new ResourceNotFoundException(
+                        "Product not found with id: " + productId
+                );
+            }
+        }
+
+        Order cancelledOrder = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Order not found with id: " + orderId
+                ));
+
+        log.info(
+                "Order cancelled: orderId={}, customerId={}, itemCount={}",
+                orderId,
+                customerId,
+                orderItems.size()
+        );
+
+        return OrderDetailResponse.from(cancelledOrder, orderItems);
     }
 
     private void validateCartItems(List<CartItem> cartItems) {

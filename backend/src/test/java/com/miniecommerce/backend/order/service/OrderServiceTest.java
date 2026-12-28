@@ -6,6 +6,7 @@ import com.miniecommerce.backend.cart.repository.CartItemRepository;
 import com.miniecommerce.backend.cart.repository.CartRepository;
 import com.miniecommerce.backend.common.exception.BadRequestException;
 import com.miniecommerce.backend.common.exception.ConflictException;
+import com.miniecommerce.backend.common.exception.ForbiddenException;
 import com.miniecommerce.backend.common.exception.ResourceNotFoundException;
 import com.miniecommerce.backend.common.response.PageResponse;
 import com.miniecommerce.backend.order.dto.CheckoutRequest;
@@ -27,7 +28,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.AccessDeniedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -629,7 +629,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void shouldThrowAccessDeniedExceptionWhenOrderBelongsToAnotherCustomer() {
+    void shouldThrowForbiddenExceptionWhenOrderBelongsToAnotherCustomer() {
         Long anotherCustomerId = 2L;
 
         Order order = mock(Order.class);
@@ -642,7 +642,7 @@ class OrderServiceTest {
                 .thenReturn(Optional.of(order));
 
         assertThrows(
-                AccessDeniedException.class,
+                ForbiddenException.class,
                 () -> orderService.getOrderById(CUSTOMER_ID, ORDER_ID)
         );
 
@@ -650,6 +650,258 @@ class OrderServiceTest {
 
         verify(orderItemRepository, never())
                 .findAllByOrderIdOrderByIdAsc(anyLong());
+    }
+
+    @Test
+    void shouldCancelPendingOrderSuccessfullyAndRestoreStock() {
+        Order pendingOrder = createOrderMock(
+                OrderStatus.PENDING,
+                CUSTOMER_ID
+        );
+
+        Order cancelledOrder = createOrderMock(
+                OrderStatus.CANCELLED,
+                CUSTOMER_ID
+        );
+
+        Product firstProduct = createProduct(
+                101L, ProductStatus.ACTIVE, 10,
+                "25.00", "Product A", "SKU-A"
+        );
+
+        Product secondProduct = createProduct(
+                102L, ProductStatus.ACTIVE, 10,
+                "20.00", "Product B", "SKU-B"
+        );
+
+        OrderItem firstItem = createOrderItem(
+                pendingOrder, firstProduct, 100L, 2
+        );
+
+        OrderItem secondItem = createOrderItem(
+                pendingOrder, secondProduct, 101L, 3
+        );
+
+        when(orderRepository.findById(ORDER_ID))
+                .thenReturn(
+                        Optional.of(pendingOrder),
+                        Optional.of(cancelledOrder)
+                );
+
+        when(orderRepository.cancelPendingOrder(
+                ORDER_ID,
+                CUSTOMER_ID,
+                OrderStatus.PENDING,
+                OrderStatus.CANCELLED
+        )).thenReturn(1);
+
+        when(orderItemRepository.findAllByOrderIdOrderByIdAsc(ORDER_ID))
+                .thenReturn(List.of(secondItem, firstItem));
+
+        when(productRepository.restoreStock(101L, 2)).thenReturn(1);
+        when(productRepository.restoreStock(102L, 3)).thenReturn(1);
+
+        OrderDetailResponse response = orderService.cancelOrder(
+                CUSTOMER_ID,
+                ORDER_ID
+        );
+
+        assertEquals(ORDER_ID, response.id());
+        assertEquals(OrderStatus.CANCELLED, response.orderStatus());
+        assertEquals(PaymentStatus.UNPAID, response.paymentStatus());
+        assertEquals(2, response.items().size());
+
+        assertEquals(102L, response.items().get(0).productId());
+        assertEquals(3, response.items().get(0).quantity());
+
+        assertEquals(101L, response.items().get(1).productId());
+        assertEquals(2, response.items().get(1).quantity());
+
+        verify(orderRepository).cancelPendingOrder(
+                ORDER_ID,
+                CUSTOMER_ID,
+                OrderStatus.PENDING,
+                OrderStatus.CANCELLED
+        );
+
+        InOrder inOrder = inOrder(productRepository);
+
+        inOrder.verify(productRepository).restoreStock(101L, 2);
+        inOrder.verify(productRepository).restoreStock(102L, 3);
+
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
+    void shouldThrowResourceNotFoundExceptionWhenCancellingNonExistingOrder() {
+        when(orderRepository.findById(ORDER_ID))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> orderService.cancelOrder(CUSTOMER_ID, ORDER_ID)
+        );
+
+        verify(orderRepository, never()).cancelPendingOrder(
+                anyLong(),
+                anyLong(),
+                any(OrderStatus.class),
+                any(OrderStatus.class)
+        );
+
+        verifyNoInteractions(orderItemRepository);
+        verifyNoInteractions(productRepository);
+    }
+
+    @Test
+    void shouldThrowForbiddenExceptionWhenCancellingAnotherCustomersOrder() {
+        Order order = createOrderMock(
+                OrderStatus.PENDING,
+                2L
+        );
+
+        when(orderRepository.findById(ORDER_ID))
+                .thenReturn(Optional.of(order));
+
+        assertThrows(
+                ForbiddenException.class,
+                () -> orderService.cancelOrder(CUSTOMER_ID, ORDER_ID)
+        );
+
+        verify(orderRepository, never()).cancelPendingOrder(
+                anyLong(),
+                anyLong(),
+                any(OrderStatus.class),
+                any(OrderStatus.class)
+        );
+
+        verifyNoInteractions(orderItemRepository);
+        verifyNoInteractions(productRepository);
+    }
+
+    @Test
+    void shouldThrowConflictExceptionWhenCancellingNonPendingOrder() {
+        Order order = createOrderMock(
+                OrderStatus.CONFIRMED,
+                CUSTOMER_ID
+        );
+
+        when(orderRepository.findById(ORDER_ID))
+                .thenReturn(Optional.of(order));
+
+        when(orderRepository.cancelPendingOrder(
+                ORDER_ID,
+                CUSTOMER_ID,
+                OrderStatus.PENDING,
+                OrderStatus.CANCELLED
+        )).thenReturn(0);
+
+        assertThrows(
+                ConflictException.class,
+                () -> orderService.cancelOrder(CUSTOMER_ID, ORDER_ID)
+        );
+
+        verifyNoInteractions(orderItemRepository);
+        verifyNoInteractions(productRepository);
+
+        verify(orderRepository, times(1)).findById(ORDER_ID);
+    }
+
+    @Test
+    void shouldThrowResourceNotFoundExceptionWhenStockRestorationFails() {
+        Order order = createOrderMock(
+                OrderStatus.PENDING,
+                CUSTOMER_ID
+        );
+
+        Product product = createProduct(
+                101L, ProductStatus.ACTIVE, 10,
+                "25.00", "Product A", "SKU-A"
+        );
+
+        OrderItem orderItem = createOrderItem(
+                order, product, 100L, 2
+        );
+
+        when(orderRepository.findById(ORDER_ID))
+                .thenReturn(Optional.of(order));
+
+        when(orderRepository.cancelPendingOrder(
+                ORDER_ID,
+                CUSTOMER_ID,
+                OrderStatus.PENDING,
+                OrderStatus.CANCELLED
+        )).thenReturn(1);
+
+        when(orderItemRepository.findAllByOrderIdOrderByIdAsc(ORDER_ID))
+                .thenReturn(List.of(orderItem));
+
+        when(productRepository.restoreStock(101L, 2))
+                .thenReturn(0);
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> orderService.cancelOrder(CUSTOMER_ID, ORDER_ID)
+        );
+
+        verify(productRepository).restoreStock(101L, 2);
+
+        verify(orderRepository, times(1)).findById(ORDER_ID);
+    }
+
+    @Test
+    void shouldStopStockRestorationWhenLaterProductFails() {
+        Order order = createOrderMock(
+                OrderStatus.PENDING,
+                CUSTOMER_ID
+        );
+
+        Product firstProduct = createProduct(
+                101L, ProductStatus.ACTIVE, 10,
+                "25.00", "Product A", "SKU-A"
+        );
+
+        Product secondProduct = createProduct(
+                102L, ProductStatus.ACTIVE, 10,
+                "20.00", "Product B", "SKU-B"
+        );
+
+        OrderItem firstItem = createOrderItem(
+                order, firstProduct, 100L, 2
+        );
+
+        OrderItem secondItem = createOrderItem(
+                order, secondProduct, 101L, 3
+        );
+
+        when(orderRepository.findById(ORDER_ID))
+                .thenReturn(Optional.of(order));
+
+        when(orderRepository.cancelPendingOrder(
+                ORDER_ID,
+                CUSTOMER_ID,
+                OrderStatus.PENDING,
+                OrderStatus.CANCELLED
+        )).thenReturn(1);
+
+        when(orderItemRepository.findAllByOrderIdOrderByIdAsc(ORDER_ID))
+                .thenReturn(List.of(firstItem, secondItem));
+
+        when(productRepository.restoreStock(101L, 2)).thenReturn(1);
+        when(productRepository.restoreStock(102L, 3)).thenReturn(0);
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> orderService.cancelOrder(CUSTOMER_ID, ORDER_ID)
+        );
+
+        InOrder inOrder = inOrder(productRepository);
+
+        inOrder.verify(productRepository).restoreStock(101L, 2);
+        inOrder.verify(productRepository).restoreStock(102L, 3);
+
+        verifyNoMoreInteractions(productRepository);
+        verify(orderRepository, times(1)).findById(ORDER_ID);
     }
 
     private void mockCartWithItems(List<CartItem> cartItems) {
@@ -726,4 +978,56 @@ class OrderServiceTest {
             );
         }
     }
+
+    private Order createOrderMock(
+            OrderStatus status,
+            Long orderCustomerId
+    ) {
+        User orderCustomer = mock(User.class);
+        Order order = mock(Order.class);
+
+        LocalDateTime now = LocalDateTime.now();
+
+        when(orderCustomer.getId()).thenReturn(orderCustomerId);
+
+        when(order.getId()).thenReturn(ORDER_ID);
+        when(order.getCustomer()).thenReturn(orderCustomer);
+        when(order.getTotalAmount()).thenReturn(new BigDecimal("50.00"));
+        when(order.getRecipientName()).thenReturn("Nguyen Van A");
+        when(order.getPhone()).thenReturn("0912345678");
+        when(order.getAddress()).thenReturn("12 Example Street");
+        when(order.getProvinceCity()).thenReturn("Ha Noi");
+        when(order.getDistrict()).thenReturn("Hoan Kiem");
+        when(order.getWard()).thenReturn("Hang Trong");
+        when(order.getOrderStatus()).thenReturn(status);
+        when(order.getPaymentStatus()).thenReturn(PaymentStatus.UNPAID);
+        when(order.getCreatedAt()).thenReturn(now);
+        when(order.getUpdatedAt()).thenReturn(now);
+
+        return order;
+    }
+
+    private OrderItem createOrderItem(
+            Order order,
+            Product product,
+            Long itemId,
+            Integer quantity
+    ) {
+        BigDecimal unitPrice = product.getPrice();
+
+        OrderItem orderItem = new OrderItem(
+                order,
+                product,
+                product.getName(),
+                product.getSku(),
+                unitPrice,
+                quantity,
+                unitPrice.multiply(BigDecimal.valueOf(quantity))
+        );
+
+        setId(orderItem, itemId);
+
+        return orderItem;
+    }
+
 }

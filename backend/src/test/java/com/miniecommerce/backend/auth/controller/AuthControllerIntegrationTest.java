@@ -14,7 +14,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -29,6 +33,9 @@ class AuthControllerIntegrationTest {
     private static final String LOGIN_URL = "/api/auth/login";
     private static final String TEST_EMAIL = "login-test@example.com";
     private static final String TEST_PASSWORD = "password123";
+    private static final String REGISTER_URL = "/api/auth/register";
+    private static final String REGISTER_EMAIL = "register-test@example.com";
+    private static final String REGISTER_PASSWORD = "register123";
 
     @Autowired
     private MockMvc mockMvc;
@@ -38,6 +45,90 @@ class AuthControllerIntegrationTest {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Test
+    void shouldRegisterCustomerSuccessfully() throws Exception {
+        mockMvc.perform(post(REGISTER_URL)
+                        .contextPath("/api")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "email": "register-test@example.com",
+                                "password": "register123"
+                            }
+                            """))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentTypeCompatibleWith(
+                        MediaType.APPLICATION_JSON
+                ))
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message")
+                        .value("Registration successful"))
+                .andExpect(jsonPath("$.data.id").isNumber())
+                .andExpect(jsonPath("$.data.email").value(REGISTER_EMAIL))
+                .andExpect(jsonPath("$.data.role").value("CUSTOMER"))
+                .andExpect(jsonPath("$.data.createdAt").isNotEmpty())
+                .andExpect(jsonPath("$.data.password").doesNotExist())
+                .andExpect(jsonPath("$.data.passwordHash").doesNotExist());
+
+        User registeredUser = userRepository.findByEmail(REGISTER_EMAIL)
+                .orElseThrow();
+
+        assertEquals(REGISTER_EMAIL, registeredUser.getEmail());
+        assertEquals(UserRole.CUSTOMER, registeredUser.getRole());
+        assertNotNull(registeredUser.getPasswordHash());
+        assertTrue(passwordEncoder.matches(
+                REGISTER_PASSWORD,
+                registeredUser.getPasswordHash()
+        ));
+        assertNotEquals(
+                REGISTER_PASSWORD,
+                registeredUser.getPasswordHash()
+        );
+    }
+
+    @Test
+    void shouldReturn409WhenRegisteringWithExistingEmail() throws Exception {
+        createCustomer(REGISTER_EMAIL, REGISTER_PASSWORD);
+
+        mockMvc.perform(post(REGISTER_URL)
+                        .contextPath("/api")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "email": "register-test@example.com",
+                                "password": "register123"
+                            }
+                            """))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(
+                        MediaType.APPLICATION_JSON
+                ))
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message")
+                        .value("Email already exists"));
+    }
+
+    @Test
+    void shouldReturn400WhenRegisterRequestIsInvalid() throws Exception {
+        mockMvc.perform(post(REGISTER_URL)
+                        .contextPath("/api")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "email": "invalid-email",
+                                "password": "short"
+                            }
+                            """))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(
+                        MediaType.APPLICATION_JSON
+                ))
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Validation failed"))
+                .andExpect(jsonPath("$.errors").isArray())
+                .andExpect(jsonPath("$.errors.length()").value(2));
+    }
 
     @Test
     void shouldLoginSuccessfullyAndReturnAccessToken() throws Exception {

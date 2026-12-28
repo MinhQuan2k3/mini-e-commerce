@@ -1277,9 +1277,29 @@ Không yêu cầu request body.
   "message": "Order cancelled successfully",
   "data": {
     "id": 1001,
+    "totalAmount": 199.98,
+    "recipientName": "Nguyen Van A",
+    "phone": "0901234567",
+    "address": "123 Example Street",
+    "provinceCity": "Ha Noi",
+    "district": "Cau Giay",
+    "ward": "Dich Vong",
     "orderStatus": "CANCELLED",
     "paymentStatus": "UNPAID",
-    "paidAt": null
+    "paidAt": null,
+    "items": [
+      {
+        "id": 2001,
+        "productId": 101,
+        "productNameSnapshot": "Product A",
+        "skuSnapshot": "SKU-A001",
+        "unitPrice": 99.99,
+        "quantity": 2,
+        "itemTotal": 199.98
+      }
+    ],
+    "createdAt": "2026-12-28T10:00:00",
+    "updatedAt": "2026-12-28T10:30:00"
   }
 }
 ```
@@ -2580,3 +2600,4 @@ api-specification.md
 | 2026-12-08 | CO-02 | §10.1, §11.2, Change Log | Bổ sung quy tắc validation thông tin giao hàng và giới hạn độ dài các trường; loại bỏ `customerId` khỏi response xem Order của Customer vì Customer chỉ được truy cập Order của chính mình; làm rõ Transaction Rule với conditional stock update, thứ tự xử lý tồn kho và rollback toàn bộ khi Checkout thất bại. |
 | 2026-12-17 | MO-03, CO-08 | §7.1, §10.1, §11.1, Change Log | Bổ sung các trường sort hợp lệ và giá trị mặc định cho Product List, My Orders; điều chỉnh thứ tự các bước Checkout theo implementation và làm rõ cơ chế transaction rollback. |
 | 2026-12-21 | TK-01 | §10.1, Change Log | Loại bỏ danh sách thứ tự xử lý Checkout bị trùng lặp trong Transaction Rule; thống nhất nguồn mô tả trình tự nghiệp vụ tại mục Description. |
+| 2026-12-28 | BC-05 | §11.3, Change Log | Cập nhật Success Response của Cancel Order theo đầy đủ cấu trúc OrderDetailResponse, bao gồm danh sách OrderItemResponse. |

@@ -23,20 +23,31 @@ public final class ProductSpecification {
                 return criteriaBuilder.conjunction();
             }
 
-            String pattern = "%" + keyword.trim().toLowerCase(Locale.ROOT) + "%";
+            char escapeCharacter = '\\';
+
+            String escapedKeyword = keyword.trim()
+                    .toLowerCase(Locale.ROOT)
+                    .replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_");
+
+            String pattern = "%" + escapedKeyword + "%";
 
             return criteriaBuilder.or(
                     criteriaBuilder.like(
                             criteriaBuilder.lower(root.get("name")),
-                            pattern
+                            pattern,
+                            escapeCharacter
                     ),
                     criteriaBuilder.like(
                             criteriaBuilder.lower(root.get("sku")),
-                            pattern
+                            pattern,
+                            escapeCharacter
                     ),
                     criteriaBuilder.like(
                             criteriaBuilder.lower(root.get("description")),
-                            pattern
+                            pattern,
+                            escapeCharacter
                     )
             );
         };

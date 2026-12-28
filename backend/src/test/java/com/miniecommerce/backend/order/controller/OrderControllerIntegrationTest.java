@@ -35,6 +35,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -46,6 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class OrderControllerIntegrationTest {
 
     private static final String CHECKOUT_URL = "/api/orders/checkout";
+    private static final String CANCEL_ORDER_URL = "/orders/{id}/cancel";
 
     @Autowired
     private MockMvc mockMvc;
@@ -191,6 +193,95 @@ class OrderControllerIntegrationTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(validCheckoutJson())
                 )
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldCancelPendingOrderAndRestoreStockSuccessfully() throws Exception {
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+        Product product = createProduct();
+
+        Order order = createOrder(customer, OrderStatus.PENDING);
+        createOrderItem(order, product);
+
+        mockMvc.perform(patch(CANCEL_ORDER_URL, order.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message")
+                        .value("Order cancelled successfully"))
+                .andExpect(jsonPath("$.data.id").value(order.getId()))
+                .andExpect(jsonPath("$.data.orderStatus").value("CANCELLED"))
+                .andExpect(jsonPath("$.data.paymentStatus").value("UNPAID"))
+                .andExpect(jsonPath("$.data.items.length()").value(1));
+
+        mockMvc.perform(patch(CANCEL_ORDER_URL, order.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.success").value(false));
+
+        Product restoredProduct = productRepository.findById(product.getId())
+                .orElseThrow();
+
+        org.assertj.core.api.Assertions.assertThat(
+                restoredProduct.getStockQuantity()
+        ).isEqualTo(12);
+    }
+
+    @Test
+    void shouldReturnConflictWhenCancellingNonPendingOrder() throws Exception {
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+        Product product = createProduct();
+
+        Order order = createOrder(customer, OrderStatus.CONFIRMED);
+        createOrderItem(order, product);
+
+        mockMvc.perform(patch(CANCEL_ORDER_URL, order.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.success").value(false));
+
+        Product unchangedProduct = productRepository.findById(product.getId())
+                .orElseThrow();
+
+        org.assertj.core.api.Assertions.assertThat(
+                unchangedProduct.getStockQuantity()
+        ).isEqualTo(10);
+    }
+
+    @Test
+    void shouldReturnForbiddenWhenCancellingAnotherCustomersOrder()
+            throws Exception {
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+        User anotherCustomer = userRepository.save(createUser(UserRole.CUSTOMER));
+
+        Order order = createOrder(anotherCustomer, OrderStatus.PENDING);
+
+        mockMvc.perform(patch(CANCEL_ORDER_URL, order.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenCancellingNonExistingOrder() throws Exception {
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+
+        mockMvc.perform(patch(CANCEL_ORDER_URL, 999999L)
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(customer)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    void shouldReturnForbiddenWhenAdminAttemptsToCancelOrder() throws Exception {
+        User admin = userRepository.save(createUser(UserRole.ADMIN));
+        User customer = userRepository.save(createUser(UserRole.CUSTOMER));
+
+        Order order = createOrder(customer, OrderStatus.PENDING);
+
+        mockMvc.perform(patch(CANCEL_ORDER_URL, order.getId())
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken(admin)))
                 .andExpect(status().isForbidden());
     }
 

@@ -3247,6 +3247,229 @@
           "response": []
         },
         {
+          "name": "Cancel Order - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "const order = response.data;",
+                  "",
+                  "pm.test(\"Response indicates successful cancellation\", function () {",
+                  "    pm.expect(response.success).to.eql(true);",
+                  "    pm.expect(response.message).to.eql(\"Order cancelled successfully\");",
+                  "});",
+                  "",
+                  "pm.test(\"Order status is CANCELLED\", function () {",
+                  "    pm.expect(order).to.be.an(\"object\");",
+                  "    pm.expect(order.id).to.eql(Number(pm.environment.get(\"orderId\")));",
+                  "    pm.expect(order.orderStatus).to.eql(\"CANCELLED\");",
+                  "    pm.expect(order.paymentStatus).to.eql(\"UNPAID\");",
+                  "});",
+                  "",
+                  "pm.test(\"Order retains its items and total amount\", function () {",
+                  "    pm.expect(order.items).to.be.an(\"array\").that.is.not.empty;",
+                  "    pm.expect(order.totalAmount).to.be.a(\"number\").and.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order - Already Cancelled",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409 Conflict\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response indicates cancellation conflict\", function () {",
+                  "    pm.expect(response.success).to.eql(false);",
+                  "    pm.expect(response.message)",
+                  "        .to.eql(\"Only pending orders can be cancelled\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response has errors array\", function () {",
+                  "    pm.expect(response.errors).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order - Missing Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response indicates order was not found\", function () {",
+                  "    pm.expect(response.success).to.eql(false);",
+                  "    pm.expect(response.message)",
+                  "        .to.eql(\"Order not found with id: 999999\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response has errors array\", function () {",
+                  "    pm.expect(response.errors).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/999999/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "999999",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order - Admin Forbidden",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403 Forbidden\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response indicates access is denied\", function () {",
+                  "    pm.expect(response.success).to.eql(false);",
+                  "    pm.expect(response.message).to.eql(\"Access denied\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response has errors array\", function () {",
+                  "    pm.expect(response.errors).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Get My Orders - Missing Detail",
           "event": [
             {

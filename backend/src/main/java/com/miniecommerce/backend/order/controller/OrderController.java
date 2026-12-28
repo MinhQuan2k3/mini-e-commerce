@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -101,6 +102,26 @@ public class OrderController {
         return ResponseEntity.ok(
                 ApiResponse.success(
                         "Order retrieved successfully",
+                        response
+                )
+        );
+    }
+
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<ApiResponse<OrderDetailResponse>> cancelOrder(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long id
+    ) {
+        Long customerId = getCurrentCustomerId(jwt);
+
+        OrderDetailResponse response = orderService.cancelOrder(
+                customerId,
+                id
+        );
+
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Order cancelled successfully",
                         response
                 )
         );
