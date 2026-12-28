@@ -350,8 +350,17 @@ Nhóm `My Orders` kiểm thử chức năng quản lý đơn hàng của Custome
 - Lọc danh sách đơn hàng theo trạng thái.
 - Xem chi tiết một đơn hàng theo ID.
 - Kiểm tra dữ liệu đơn hàng và các OrderItem trong kết quả trả về.
+- Hủy đơn hàng đang ở trạng thái `PENDING` và xác minh trạng thái chuyển thành `CANCELLED`.
+- Kiểm tra Customer không thể hủy lại đơn hàng đã `CANCELLED` và API trả về `409 Conflict`.
+- Kiểm tra API trả về `404 Not Found` khi hủy đơn hàng không tồn tại.
+- Kiểm tra Admin không được phép hủy đơn hàng của Customer và nhận `403 Forbidden`.
+- Kiểm tra quyền truy cập danh sách đơn hàng: Guest nhận `401 Unauthorized`, Admin nhận `403 Forbidden`.
 
-Các requests Checkout trong nhóm `Orders` và các requests trong nhóm `My Orders` sử dụng `customerAccessToken`. Nhóm `Orders` có các requests cập nhật Product sử dụng `adminAccessToken`. Nhóm `My Orders` sử dụng dữ liệu đơn hàng được tạo từ bước Checkout trước đó.
+Các requests trong nhóm `My Orders` sử dụng `customerAccessToken` cho các thao tác của Customer. Riêng request `Cancel Order - Admin Forbidden` và `Get My Orders - Admin Forbidden` sử dụng `adminAccessToken` để kiểm tra quyền truy cập của Admin.
+
+Nhóm `My Orders` sử dụng dữ liệu đơn hàng được tạo từ request `Checkout - Success` trong nhóm `Orders`. Biến `orderId` được lưu vào Environment sau khi Checkout thành công và được sử dụng cho các request xem chi tiết, hủy đơn và kiểm tra quyền.
+
+**Lưu ý:** Thứ tự requests trong nhóm `My Orders` có ý nghĩa nghiệp vụ. Các request lấy danh sách, lọc và xem chi tiết đơn hàng cần chạy trước `Cancel Order - Success`, vì request này chuyển trạng thái đơn hàng từ `PENDING` sang `CANCELLED`. Các request hủy đơn tiếp theo phụ thuộc vào trạng thái sau khi hủy thành công.
 
 **Lưu ý về xác thực:**
 
