@@ -60,6 +60,9 @@ class CartServiceTest {
 
         customer = mock(User.class);
         cart = createCart(CART_ID);
+
+        when(userRepository.findByIdForUpdate(CUSTOMER_ID))
+                .thenReturn(Optional.of(customer));
     }
 
     @Test
@@ -87,15 +90,13 @@ class CartServiceTest {
 
         verify(cartRepository).findByCustomerId(CUSTOMER_ID);
         verify(cartItemRepository).findAllByCartIdOrderByIdAsc(CART_ID);
-        verifyNoInteractions(userRepository);
+        verify(userRepository).findByIdForUpdate(CUSTOMER_ID);
     }
 
     @Test
     void shouldCreateCartWhenCustomerDoesNotHaveOne() {
         when(cartRepository.findByCustomerId(CUSTOMER_ID))
                 .thenReturn(Optional.empty());
-        when(userRepository.findById(CUSTOMER_ID))
-                .thenReturn(Optional.of(customer));
         when(cartRepository.save(any(Cart.class)))
                 .thenAnswer(invocation -> {
                     Cart savedCart = invocation.getArgument(0);
@@ -112,7 +113,7 @@ class CartServiceTest {
         assertEquals(BigDecimal.ZERO, response.totalAmount());
         assertFalse(response.checkoutAllowed());
 
-        verify(userRepository).findById(CUSTOMER_ID);
+        verify(userRepository).findByIdForUpdate(CUSTOMER_ID);
         verify(cartRepository).save(any(Cart.class));
     }
 

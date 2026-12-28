@@ -153,15 +153,13 @@ public class CartService {
     }
 
     private Cart getOrCreateCart(Long customerId) {
-        return cartRepository.findByCustomerId(customerId)
-                .orElseGet(() -> {
-                    User customer = userRepository.findById(customerId)
-                            .orElseThrow(() ->
-                                    new UnauthorizedException("Invalid access token")
-                            );
+        User customer = userRepository.findByIdForUpdate(customerId)
+                .orElseThrow(() ->
+                        new UnauthorizedException("Invalid access token")
+                );
 
-                    return cartRepository.save(new Cart(customer));
-                });
+        return cartRepository.findByCustomerId(customerId)
+                .orElseGet(() -> cartRepository.save(new Cart(customer)));
     }
 
     private Cart findCartByCustomerId(Long customerId) {
