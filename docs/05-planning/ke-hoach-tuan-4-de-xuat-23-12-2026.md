@@ -1,8 +1,14 @@
 ﻿# KẾ HOẠCH TUẦN 4 – FRONTEND VÀ HOÀN THIỆN BACKEND NGHIỆP VỤ CHÍNH
 
-**Thời gian dự kiến:** 24/12/2026 – 31/12/2026
-**Tổng khối lượng ước lượng:** 50 giờ
-**Phạm vi:** Frontend Customer và hoàn thiện các công việc Backend được chuyển tiếp từ Tuần 3.
+| Thông tin | Giá trị                                                                                                                  |
+|---|--------------------------------------------------------------------------------------------------------------------------|
+| Người lập | Nguyễn Minh Quân                                                                                                         |
+| Ngày cập nhật | 29/12/2026                                                                                                               |
+| Căn cứ | Kế hoạch triển khai Tuần 4; baseline Estimate Tuần 2–6; kết quả review PR #24 và các đề xuất đang chờ reviewer xác nhận. |
+
+**Thời gian thực hiện:** Chưa xác định; phụ thuộc vào thời điểm reviewer xác nhận KH-03 và lịch triển khai được cập nhật.
+**Khối lượng phân bổ thực hiện Tuần 4:** 50 giờ, gồm 9 giờ Backend Completion chuyển tiếp từ baseline Tuần 3 và 41 giờ Frontend Customer.
+**Phạm vi:** Backend Completion (đã hoàn thành) và Frontend Customer (còn 41 giờ Estimate).
 
 ---
 
@@ -95,6 +101,10 @@ Không mở rộng sang các chức năng Admin UI trong phạm vi tuần này.
 - Chỉ gửi Bearer Token hợp lệ trong các request cần xác thực.
 - Khi nhận lỗi 401 do token hết hạn hoặc không hợp lệ, xóa token và chuyển trạng thái người dùng về Guest/logged-out.
 
+**Wireframe tham chiếu:**
+- [C-01 – Đăng nhập Customer](../02-design/wireframes/customer/C-01_Đăng%20nhập%20Customer.png)
+- [C-02 – Đăng ký Customer](../02-design/wireframes/customer/C-02_Đăng%20ký%20Customer.png)
+
 ### 2.4. Product
 
 - Hiển thị danh sách sản phẩm.
@@ -102,6 +112,11 @@ Không mở rộng sang các chức năng Admin UI trong phạm vi tuần này.
 - Hiển thị chi tiết sản phẩm.
 - Cho phép thêm sản phẩm vào Cart.
 - Thể hiện trạng thái sản phẩm không khả dụng hoặc hết hàng.
+
+**Wireframe tham chiếu:**
+- [C-03 – Danh sách sản phẩm](../02-design/wireframes/customer/C-03_Danh%20sách%20sản%20phẩm.png)
+- [C-04a – Chi tiết sản phẩm khi còn hàng](../02-design/wireframes/customer/C-04a_Chi%20tiết%20sản%20phẩm%20khi%20còn%20hàng.png)
+- [C-04b – Chi tiết sản phẩm khi hết hàng](../02-design/wireframes/customer/C-04b_Chi%20tiết%20sản%20phẩm%20khi%20hết%20hàng.png)
 
 ### 2.5. Cart và Checkout
 
@@ -112,6 +127,11 @@ Không mở rộng sang các chức năng Admin UI trong phạm vi tuần này.
 - Xây dựng Checkout UI với thông tin giao hàng và Order Summary.
 - Không bổ sung lựa chọn phương thức thanh toán hoặc tích hợp Payment Gateway.
 
+**Wireframe tham chiếu:**
+- [C-05 – Giỏ hàng](../02-design/wireframes/customer/C-05_Giỏ%20hàng.png)
+- [C-06 – Checkout](../02-design/wireframes/customer/C-06_Checkout.png)
+- [C-07 – Đặt hàng thành công](../02-design/wireframes/customer/C-07_Đặt%20hàng%20thành%20công.png)
+
 ### 2.6. My Orders
 
 - Hiển thị lịch sử đơn hàng.
@@ -120,6 +140,10 @@ Không mở rộng sang các chức năng Admin UI trong phạm vi tuần này.
 - Cho phép Customer hủy đơn khi đơn hàng còn PENDING.
 - Các thao tác phải tuân thủ quy tắc nghiệp vụ từ Backend API.
 
+**Wireframe tham chiếu:**
+- [C-08 – Đơn hàng của tôi](../02-design/wireframes/customer/C-08_Đơn%20hàng%20của%20tôi.png)
+- [C-09 – Chi tiết đơn hàng](../02-design/wireframes/customer/C-09_Chi%20tiết%20đơn%20hàng.png)
+
 ### 2.7. Loading, Error và Responsive
 
 - Có trạng thái Loading khi chờ API.
@@ -127,6 +151,10 @@ Không mở rộng sang các chức năng Admin UI trong phạm vi tuần này.
 - Có Empty State khi không có dữ liệu.
 - Hiển thị thông báo phù hợp với kết quả thao tác.
 - Bảo đảm các trang Customer sử dụng được trên màn hình desktop và mobile ở mức responsive cơ bản.
+
+**Wireframe tham chiếu cho giao diện mobile:**
+- [M-01 – Danh sách sản phẩm](../02-design/wireframes/mobile/M-01_Danh%20sách%20sản%20pham.png)
+- [M-02 – Giỏ hàng](../02-design/wireframes/mobile/M-02_Giỏ%20hàng.png)
 
 ### 2.8. Backend chuyển tiếp
 
@@ -265,6 +293,8 @@ Kết quả cần đạt:
 - Protected routes hoạt động đúng.
 - Khi nhận lỗi 401 do token hết hạn hoặc không hợp lệ, token được xóa và trạng thái người dùng chuyển về Guest/logged-out.
 
+**Wireframe tham chiếu:** C-01, C-02.
+
 ### 3.4. Giai đoạn 4 – Product
 
 **Estimate: 10h**
@@ -282,6 +312,8 @@ Kết quả cần đạt:
 - Xem được thông tin chi tiết sản phẩm.
 - Có thể thêm sản phẩm vào Cart.
 - Hiển thị đúng trạng thái sản phẩm không khả dụng hoặc hết hàng.
+
+**Wireframe tham chiếu:** C-03, C-04a, C-04b, M-01.
 
 ### 3.5. Giai đoạn 5 – Cart và Checkout
 
@@ -301,6 +333,8 @@ Kết quả cần đạt:
 - Hiển thị thông tin giao hàng và Order Summary.
 - Không bổ sung lựa chọn phương thức thanh toán hoặc Payment Gateway.
 
+**Wireframe tham chiếu:** C-05, C-06, C-07, M-02.
+
 ### 3.6. Giai đoạn 6 – My Orders
 
 **Estimate: 4h**
@@ -316,6 +350,8 @@ Kết quả cần đạt:
 - Hiển thị đúng trạng thái đơn hàng.
 - Hỗ trợ hủy đơn PENDING theo Backend API.
 - Xử lý phù hợp các lỗi nghiệp vụ trả về từ Backend.
+
+**Wireframe tham chiếu:** C-08, C-09.
 
 ### 3.7. Giai đoạn 7 – UI Quality và Responsive
 
@@ -333,14 +369,160 @@ Kết quả cần đạt:
 - Các trang Customer đáp ứng yêu cầu responsive cơ bản trên desktop và mobile.
 - Các trạng thái giao diện được kiểm tra lại trên những luồng Customer chính.
 
-### 3.8. Quan hệ phụ thuộc và thứ tự triển khai
+**Wireframe tham chiếu:** M-01, M-02.
+
+### 3.8. Đề xuất lựa chọn kỹ thuật Frontend (KH-03)
+
+Các lựa chọn dưới đây là đề xuất kỹ thuật để reviewer xem xét và phê duyệt trước khi triển khai Frontend. Chưa xem các lựa chọn này là quyết định kiến trúc cuối cùng.
+
+#### 3.8.1. Framework và công cụ xây dựng
+
+**Đề xuất: React + Vite + JavaScript (ES Modules).**
+
+Lý do:
+- React hỗ trợ xây dựng giao diện theo component, thuận tiện tái sử dụng các thành phần như Header, ProductCard, CartItem và Form.
+- Vite có thời gian khởi động và cập nhật môi trường phát triển nhanh, cấu hình đơn giản.
+- JavaScript phù hợp với phạm vi dự án hiện tại, tránh phát sinh thêm chi phí thiết lập TypeScript khi thời gian triển khai có giới hạn.
+
+#### 3.8.2. Routing
+
+**Đề xuất: React Router.**
+
+Lý do:
+- Hỗ trợ tổ chức các tuyến đường riêng cho Customer và Admin.
+- Hỗ trợ Protected Route để kiểm soát quyền truy cập theo trạng thái đăng nhập và vai trò.
+- Cho phép điều hướng giữa các trang mà không phải tải lại toàn bộ ứng dụng.
+
+#### 3.8.3. HTTP Client
+
+**Đề xuất: Axios.**
+
+Lý do:
+- Hỗ trợ cấu hình tập trung `baseURL` và timeout.
+- Có Request Interceptor để bổ sung JWT Bearer Token vào các request cần xác thực.
+- Có Response Interceptor để xử lý lỗi API và chuẩn hóa cách phản hồi cho giao diện.
+- Giúp tránh lặp lại logic gọi API và xử lý lỗi ở từng component.
+
+#### 3.8.4. Quản lý State
+
+**Đề xuất: React Context API kết hợp Hooks.**
+
+Phạm vi sử dụng:
+- Auth Context: quản lý trạng thái đăng nhập, thông tin người dùng và vai trò.
+- Local Component State: quản lý dữ liệu biểu mẫu, trạng thái Loading, Error, Empty và các tương tác giao diện cục bộ.
+- Custom Hooks: đóng gói logic có thể tái sử dụng.
+
+Lý do:
+- Phạm vi ứng dụng hiện tại chưa cần thư viện quản lý State phức tạp như Redux.
+- Context API và Hooks là các tính năng có sẵn của React, giảm dependency và chi phí thiết lập.
+
+#### 3.8.5. CSS Framework
+
+**Đề xuất: Tailwind CSS thay vì Bootstrap.**
+
+Lý do:
+- Tailwind CSS cung cấp các utility class, thuận tiện tùy chỉnh giao diện theo thiết kế riêng.
+- Phù hợp với việc xây dựng giao diện Customer và Admin có bố cục khác nhau.
+- Hỗ trợ responsive thông qua các breakpoint và utility class.
+- Bootstrap cung cấp sẵn nhiều component và kiểu giao diện mặc định, nhưng mức độ tùy chỉnh sâu có thể cần ghi đè CSS hoặc điều chỉnh nhiều hơn.
+
+#### 3.8.6. Lưu trữ và tích hợp JWT
+
+**Phương án tương thích với Backend hiện tại: lưu JWT trong `sessionStorage`.**
+
+Cách triển khai dự kiến:
+- Sau khi đăng nhập thành công, lưu access token vào `sessionStorage`.
+- Axios Request Interceptor đọc token và bổ sung header `Authorization: Bearer <token>` cho các API cần xác thực.
+- Auth Context quản lý trạng thái đăng nhập và thông tin người dùng.
+- Khi tải lại trang, ứng dụng kiểm tra token trong `sessionStorage` để khôi phục trạng thái xác thực.
+- Khi đăng xuất, xóa token và đưa trạng thái xác thực về chưa đăng nhập.
+- Khi nhận lỗi xác thực phù hợp từ Backend, ứng dụng xử lý trạng thái đăng nhập hết hạn và yêu cầu người dùng đăng nhập lại.
+
+Lý do cân nhắc:
+- Tương thích với cơ chế xác thực hiện tại của Backend sử dụng JWT Bearer Token trong HTTP Authorization Header.
+- Không yêu cầu thay đổi cơ chế xác thực hiện tại của Backend.
+- Token có phạm vi lưu trữ theo phiên tab, không tồn tại lâu dài như khi sử dụng `localStorage`.
+
+Đánh đổi bảo mật:
+- `sessionStorage` vẫn có thể được JavaScript truy cập. Nếu ứng dụng tồn tại lỗ hổng XSS, token có nguy cơ bị đánh cắp.
+- Vì vậy, đây là phương án thuận tiện cho việc tích hợp với Backend hiện tại, không phải phương án có mức bảo vệ token tốt nhất.
+- Cần hạn chế nguy cơ XSS thông qua việc kiểm soát dữ liệu đầu vào, tránh sử dụng HTML không an toàn và áp dụng các biện pháp bảo mật phù hợp.
+- Không lưu mật khẩu hoặc thông tin nhạy cảm khác trong `sessionStorage`.
+
+**Phương án thay thế dài hạn: HttpOnly Cookie.**
+
+HttpOnly Cookie có ưu điểm là JavaScript phía Frontend không thể trực tiếp đọc giá trị Cookie chứa JWT. Tuy nhiên, phương án này cần Backend hỗ trợ:
+- Backend thiết lập Cookie với thuộc tính `HttpOnly`, `Secure` khi triển khai HTTPS và `SameSite` phù hợp.
+- Cấu hình Spring Security để đọc và xác thực JWT từ Cookie.
+- Cấu hình CORS cho phép gửi credentials giữa Frontend và Backend.
+- Xây dựng chiến lược phòng chống CSRF phù hợp.
+
+Vì vậy, HttpOnly Cookie không phải thay đổi chỉ thực hiện ở Frontend. Đây là phương án cần được đánh giá riêng nếu reviewer yêu cầu tăng cường bảo mật theo hướng này.
+
+#### 3.8.7. Cấu hình môi trường và kết nối Backend
+
+**Đề xuất: sử dụng biến môi trường của Vite thông qua file `.env`.**
+
+Ví dụ:
+- `VITE_API_BASE_URL=http://localhost:8080/api`
+
+Nguyên tắc:
+- Axios sử dụng `VITE_API_BASE_URL` để cấu hình địa chỉ Backend.
+- Cung cấp `.env.example` để mô tả các biến môi trường cần thiết.
+- Không đưa JWT, mật khẩu, secret hoặc thông tin xác thực vào file `.env` phía Frontend.
+- Cấu hình CORS được thực hiện ở Backend; Frontend sử dụng đúng API base URL và header xác thực theo hợp đồng API hiện tại.
+
+#### 3.8.8. Cấu trúc thư mục đề xuất
+
+```text
+frontend/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── components/
+│   ├── layouts/
+│   ├── pages/
+│   │   ├── customer/
+│   │   └── admin/
+│   ├── routes/
+│   ├── contexts/
+│   ├── hooks/
+│   ├── services/
+│   │   ├── api.js
+│   │   ├── auth.service.js
+│   │   ├── product.service.js
+│   │   ├── cart.service.js
+│   │   └── order.service.js
+│   ├── utils/
+│   ├── App.jsx
+│   └── main.jsx
+├── .env.example
+├── .gitignore
+└── package.json
+```
+
+Lý do:
+- Phân tách giao diện, routing, quản lý trạng thái và giao tiếp API.
+- Tách trang Customer và Admin để dễ kiểm soát phạm vi và quyền truy cập.
+- Tập trung cấu hình Axios và các API service để thuận tiện bảo trì.
+
+**Các nội dung cần reviewer xác nhận:**
+1. React + Vite + JavaScript có phù hợp không?
+2. React Router, Axios và Context API có được chấp thuận không?
+3. Tailwind CSS có được chọn thay Bootstrap không?
+4. `sessionStorage` có được chấp thuận cho phạm vi hiện tại, hay cần chuyển sang phương án HttpOnly Cookie và bổ sung công việc Backend?
+5. Cấu trúc thư mục Frontend đề xuất có phù hợp không?
+
+Frontend Foundation và các công việc phụ thuộc vào những lựa chọn kỹ thuật trên chỉ bắt đầu sau khi reviewer xác nhận các quyết định tương ứng.
+
+### 3.9. Quan hệ phụ thuộc và thứ tự triển khai
 
 Các dependency chính:
 
 - Frontend Foundation là nền tảng cho các giai đoạn Frontend tiếp theo.
 - Authentication phụ thuộc vào Frontend Foundation và Auth API.
-- Khi KH-03 chưa được reviewer chốt, chỉ triển khai các công việc Authentication không phụ thuộc vào những lựa chọn kỹ thuật đang chờ quyết định.
-- Phần triển khai cơ chế lưu và tích hợp JWT phải chờ quyết định về Authentication/JWT; phần Frontend Foundation và giao diện phụ thuộc UI framework phải chờ quyết định về UI framework. Không tự chọn giải pháp thay thế khi chưa được reviewer chấp thuận.
+- Toàn bộ công việc Frontend Customer, bao gồm Frontend Foundation, Authentication, API Layer, Product, Cart, Checkout, My Orders và UI Quality/Responsive, chỉ bắt đầu sau khi reviewer xác nhận KH-03 và các lựa chọn kỹ thuật liên quan.
+- Sau khi KH-03 được xác nhận, triển khai theo thứ tự dependency; không tự chọn giải pháp thay thế hoặc triển khai trước các phần phụ thuộc vào quyết định chưa được phê duyệt.
 - Product phụ thuộc vào API Layer và Product API; thao tác Add to Cart sử dụng Cart API.
 - Cart và Checkout phụ thuộc vào Product và Cart API.
 - My Orders phụ thuộc vào Authentication, Order API và Backend Cancel Order.
@@ -349,58 +531,103 @@ Các dependency chính:
 
 Thứ tự trên là định hướng phối hợp công việc, không phải lịch phân bổ giờ theo ngày. Lịch thực hiện và milestone cần được cập nhật theo tiến độ thực tế và khả năng đáp ứng dependency.
 
-### 3.9. Lịch thực hiện và Cột mốc Tuần 4
+### 3.10. Lịch thực hiện và Cột mốc Tuần 4
 
-**Khung thời gian mục tiêu:** 24/12/2026 – 31/12/2026.
+**Ngày cập nhật kế hoạch:** 29/12/2026.
 
-**Mục tiêu:** Hoàn thành phạm vi Backend Completion và Customer Frontend trong năm 2026, với tổng Estimate 50h.
+**Tình trạng tại thời điểm cập nhật:**
 
-**Nguyên tắc lập lịch:**
+- Backend Completion (9h Estimate) đã hoàn thành.
+- Frontend Customer (41h Estimate) chưa bắt đầu và chỉ được triển khai sau khi reviewer xác nhận các lựa chọn kỹ thuật tại mục 3.8 (KH-03).
+- Các công việc Tuần 5 và Tuần 6 chưa thực hiện.
 
-- Thời gian dự kiến dành cho dự án trong ngày 24/12–30/12: khoảng 6h/ngày, tương đương 42h.
-- Ngày 31/12 dự kiến thực hiện 8h để hoàn thành phạm vi còn lại.
-- Tổng thời lượng theo lịch triển khai dự kiến là 50h, tương ứng với tổng Estimate Tuần 4.
-- Ngày 31/12 có thời lượng cao hơn mức 6h/ngày thông thường; đây là phương án tăng cường riêng cho mục tiêu hoàn thành Tuần 4 trong năm 2026.
-- Lịch dưới đây là kế hoạch mục tiêu, không phải cam kết bắt buộc phải hoàn thành đúng từng ngày.
-- Actual Time phải được ghi nhận theo thời gian thực tế, không điều chỉnh để khớp lịch dự kiến.
+**Mục tiêu:** Tiếp tục hoàn thành phạm vi Frontend Customer của Tuần 4, sau đó triển khai các công việc Tuần 5 và Tuần 6 theo baseline Estimate đã thống nhất.
 
-#### 3.9.1. Lịch triển khai dự kiến
+#### 3.10.1. Năng lực thực hiện và nguyên tắc lập lịch
 
-| Ngày | Công việc trọng tâm | Estimate dự kiến phân bổ |
-|---|---|---:|
-| 24/12 | Backend Completion: Cancel Order; bắt đầu Frontend Foundation | 6h |
-| 25/12 | Hoàn thành Backend Completion; tiếp tục Frontend Foundation | 6h |
-| 26/12 | Hoàn thiện Frontend Foundation; bắt đầu Authentication | 6h |
-| 27/12 | Hoàn thiện Authentication; bắt đầu Product | 6h |
-| 28/12 | Product | 6h |
-| 29/12 | Hoàn thiện Product; bắt đầu Cart và Checkout | 6h |
-| 30/12 | Hoàn thiện Cart và Checkout; bắt đầu My Orders | 6h |
-| 31/12 | Hoàn thiện My Orders; UI Quality, Responsive và kiểm thử tích hợp | 8h |
-| **Tổng** | | **50h** |
+**Năng lực thực hiện tối đa: 12 giờ/tuần.**
 
-Lưu ý: Phân bổ theo ngày là dự kiến để tổ chức công việc. Nếu dependency hoặc kết quả kiểm thử yêu cầu thay đổi thứ tự, có thể điều chỉnh lịch nhưng phải bảo toàn phạm vi và Estimate đã thống nhất.
+Căn cứ lập kế hoạch:
 
-#### 3.9.2. Milestone theo kết quả
+- Tuần 3 ghi nhận 46 giờ Actual Time, bao gồm 35 giờ triển khai và 11 giờ sửa theo review.
+- Trong giai đoạn tiếp theo, chủ động cam kết bố trí tối đa 12 giờ/tuần cho toàn bộ công việc của dự án.
+- Mức 12 giờ/tuần là giới hạn năng lực lập kế hoạch, không phải chỉ tiêu Actual Time bắt buộc phải đạt.
+- Actual Time được ghi nhận theo thời gian thực tế, không điều chỉnh để khớp với Estimate hoặc lịch dự kiến.
+- Tổng thời gian triển khai, kiểm thử, review và sửa theo review đều phải nằm trong giới hạn 12 giờ/tuần.
+- Không mặc định phân bổ công việc vào cuối tuần hoặc ngày nghỉ lễ. Ngày 01/01/2027 được xem là ngày nghỉ lễ khi xây dựng lịch.
+- Không tăng thời lượng làm việc vượt giới hạn để bù cho công việc bị chậm tiến độ.
 
-| Milestone | Thời hạn mục tiêu | Điều kiện hoàn thành |
-|---|---|---|
-| M4-01 – Backend Completion | 25/12/2026 | MO-06 được xử lý; Cancel Order, Edge Cases và Unit Test hoàn thành; Maven Test Suite đạt |
-| M4-02 – Frontend Foundation | 26/12/2026 | Frontend khởi chạy; routing, environment và API Layer hoạt động |
-| M4-03 – Authentication | 27/12/2026 | Login, Register, Authentication State và Protected Routes hoạt động |
-| M4-04 – Product | 29/12/2026 | Product List, Search/Filter và Product Detail tích hợp Backend |
-| M4-05 – Cart và Checkout | 30/12/2026 | Cart UI và Checkout UI hoạt động theo API hiện có |
-| M4-06 – My Orders | 31/12/2026 | Lịch sử, chi tiết và hủy đơn PENDING hoạt động |
-| M4-07 – Hoàn thiện Tuần 4 | 31/12/2026 | UI Quality, Responsive, kiểm thử tích hợp và các PR thuộc phạm vi được xử lý |
+**Điều kiện bắt đầu Frontend:**
 
-Milestone chỉ được đánh dấu hoàn thành khi đáp ứng điều kiện nghiệm thu tương ứng. Việc tạo PR hoặc gửi yêu cầu review chưa được xem là hoàn thành milestone.
+Frontend Foundation và các công việc phụ thuộc chỉ được bắt đầu sau khi reviewer xác nhận các lựa chọn kỹ thuật tại mục 3.8 (KH-03). Ngày reviewer xác nhận là mốc để xây dựng lịch triển khai Frontend, không phải căn cứ để thay đổi Actual Time hoặc Estimate đã ghi nhận.
 
-#### 3.9.3. Nguyên tắc điều chỉnh lịch
+**Dự trù thời gian review:**
 
-- Nếu một công việc chưa hoàn thành đúng ngày dự kiến, cập nhật ngày hoàn thành dự kiến mới và ghi nhận nguyên nhân.
+- Mỗi PR dự kiến cần khoảng 0,5–1 ngày làm việc dự trù trên lịch cho quá trình review và xử lý phản hồi.
+- Khoảng thời gian này là dự trù theo lịch, không mặc định tương đương với số giờ Actual Time phát sinh.
+- Chỉ thời gian thực tế dành cho review và xử lý phản hồi mới được ghi nhận vào Actual Time của công việc tương ứng.
+- Thời gian chờ reviewer phản hồi có thể làm kéo dài lịch theo ngày lịch, nhưng không được tính là thời gian làm việc thực tế.
+- Nếu phát sinh nhiều vòng review hoặc lỗi cần sửa thêm, lịch hoàn thành dự kiến phải được cập nhật tương ứng.
+- Thời gian review và sửa review không được sử dụng làm lý do để vượt quá giới hạn 12 giờ/tuần.
+
+#### 3.10.2. Khối lượng công việc còn lại
+
+| Phạm vi | Estimate còn lại | Điều kiện triển khai |
+|---|---:|---|
+| Frontend Customer – Tuần 4 | 41h | Sau khi KH-03 được reviewer xác nhận |
+| Tuần 5 | 46h | Sau khi hoàn thành các dependency tương ứng |
+| Tuần 6 | 32h | Sau khi hoàn thành các dependency tương ứng |
+| **Tổng cộng** | **119h** | |
+
+Backend Completion được thực hiện trong Tuần 4 có Estimate 9h và đã hoàn thành. Ba task thuộc phạm vi này vẫn được giữ trong baseline Estimate Tuần 3; Actual Time thực hiện là 6h và không còn nằm trong khối lượng công việc cần lập lịch. Khối lượng này vẫn được giữ nguyên trong baseline Estimate 208h nhưng không tính vào khối lượng công việc còn lại.
+
+#### 3.10.3. Phân bổ theo năng lực tuần
+
+| Giai đoạn | Khối lượng Estimate | Năng lực tối đa dự kiến |
+|---|---:|---:|
+| Frontend Customer – Tuần 4 | 41h | Theo giới hạn 12h/tuần |
+| Tuần 5 | 46h | Theo giới hạn 12h/tuần |
+| Tuần 6 | 32h | Theo giới hạn 12h/tuần |
+| **Tổng cộng** | **119h** | **Khoảng 10 tuần năng lực thực hiện** |
+
+Phân bổ cụ thể theo tuần và ngày chỉ được chốt sau khi reviewer xác nhận KH-03 và các dependency liên quan. Không sử dụng ngày dự kiến cũ 24/12–31/12/2026 làm cam kết hoàn thành Frontend.
+
+#### 3.10.4. Milestone theo kết quả
+
+| Milestone | Điều kiện hoàn thành |
+|---|---|
+| M4-01 – Backend Completion | Đã hoàn thành; MO-06, Cancel Order, Edge Cases và Unit Test được xử lý; Maven Test Suite đạt |
+| M4-02 – Frontend Foundation | KH-03 được xác nhận; Frontend khởi chạy; routing, environment và API Layer hoạt động |
+| M4-03 – Authentication | Login, Register, Authentication State và Protected Routes hoạt động |
+| M4-04 – Product | Product List, Search/Filter và Product Detail tích hợp Backend |
+| M4-05 – Cart và Checkout | Cart UI và Checkout UI hoạt động theo API hiện có |
+| M4-06 – My Orders | Lịch sử, chi tiết và hủy đơn PENDING hoạt động |
+| M4-07 – Hoàn thiện Frontend Customer | UI Quality, Responsive, kiểm thử tích hợp và các PR thuộc phạm vi được xử lý |
+
+M4-01 được giữ ở trạng thái hoàn thành. Các milestone Frontend chỉ được triển khai sau khi đáp ứng điều kiện dependency và được đánh dấu hoàn thành khi đạt tiêu chí nghiệm thu tương ứng.
+
+#### 3.10.5. Ảnh hưởng tới ngày kết thúc dự án
+
+Tại thời điểm cập nhật, tổng Estimate còn lại của Frontend Customer Tuần 4, Tuần 5 và Tuần 6 là 119 giờ.
+
+Với năng lực tối đa 12 giờ/tuần, khối lượng này tương đương khoảng 10 tuần năng lực thực hiện, chưa tính các khoảng thời gian chờ reviewer, chờ xác nhận dependency hoặc các yếu tố phát sinh ngoài kế hoạch.
+
+Do đó:
+
+- Mục tiêu hoàn thành toàn bộ dự án trước ngày 31/12/2026 không còn khả thi trong điều kiện giới hạn năng lực thực hiện tối đa 12 giờ/tuần. Vì vậy, thời gian hoàn thành Tuần 4 và ngày kết thúc toàn bộ dự án (D-15) sẽ được xác định lại theo tiến độ thực tế, thời điểm reviewer xác nhận KH-03, các dependency và thời gian review/fix.
+- Không duy trì mốc 31/12/2026 bằng cách tăng thời lượng làm việc vượt giới hạn đã thống nhất.
+- Ngày kết thúc dự án (D-15) cần được dự báo lại sau khi reviewer xác nhận KH-03 và lịch triển khai Frontend được xây dựng.
+- D-15 là ngày hoàn thành dự kiến theo năng lực và dependency thực tế, không phải cam kết phải đạt bằng cách tăng thời lượng làm việc.
+- Khi phát sinh thay đổi tiến độ, cập nhật dự báo D-15 và ghi nhận nguyên nhân; không tự ý giảm baseline Estimate 208 giờ để phù hợp với ngày mục tiêu.
+
+#### 3.10.6. Nguyên tắc điều chỉnh lịch
+
+- Nếu một công việc chưa hoàn thành đúng kế hoạch, cập nhật ngày hoàn thành dự kiến mới và ghi nhận nguyên nhân.
 - Không bỏ qua Unit Test, kiểm thử tích hợp hoặc review chỉ để đạt ngày mục tiêu.
 - Nếu phát hiện lỗi hoặc dependency ảnh hưởng đến giai đoạn tiếp theo, ưu tiên xử lý dependency trước khi tiếp tục tích hợp.
-- Nếu không thể hoàn thành toàn bộ phạm vi trong năm 2026, ghi nhận phần đã hoàn thành, phần còn lại và lịch tiếp tục thực hiện; không đánh dấu hoàn thành khi chưa đạt tiêu chí nghiệm thu.
-- Mọi thay đổi làm tăng hoặc giảm baseline 50h phải được reviewer xác nhận trước khi cập nhật Estimate.
+- Nếu phát sinh thêm thời gian sửa review, ghi nhận vào Actual Time và điều chỉnh lịch trong giới hạn 12 giờ/tuần.
+- Mọi thay đổi làm tăng hoặc giảm baseline Estimate 208h phải được reviewer xác nhận trước khi cập nhật.
+- Không đánh dấu hoàn thành milestone khi chưa đáp ứng tiêu chí nghiệm thu tương ứng.
 
 ---
 
@@ -425,6 +652,7 @@ Milestone chỉ được đánh dấu hoàn thành khi đáp ứng điều kiệ
 - [ ] Hủy đơn PENDING hoạt động theo Backend API.
 - [ ] Loading/Error/Empty State được xử lý.
 - [ ] Responsive cơ bản được kiểm tra.
+- [ ] Giao diện Customer được đối chiếu với các wireframe C-01 đến C-09 và M-01, M-02 trong quá trình triển khai và kiểm thử.
 
 ### 4.2. Backend chuyển tiếp
 
@@ -618,7 +846,7 @@ Các nội dung cần review:
 
 Các nội dung dưới đây là đề xuất, chưa được xem là quyết định chính thức:
 
-- **ĐX-1 – Lịch thực hiện Tuần 4:** Đề xuất áp dụng lịch triển khai từ 24/12/2026 đến 31/12/2026, bao gồm phân bổ thời gian và các milestone tại §3.9. Đây là lịch do người thực hiện chủ động cập nhật để hướng tới mục tiêu hoàn thành trong năm 2026. Trạng thái: chờ reviewer xem xét và chấp thuận.
+- **ĐX-1 – Lịch thực hiện Tuần 4:** Đề xuất lịch triển khai từ 24/12/2026 đến 31/12/2026 trước đây không còn được sử dụng làm lịch thực hiện hiện hành do giới hạn năng lực tối đa 12 giờ/tuần và thay đổi điều kiện dependency. Lịch triển khai mới sẽ được xây dựng sau khi reviewer xác nhận KH-03. Trạng thái: đề xuất cũ được thay thế, không áp dụng làm cam kết tiến độ.
 - **ĐX-2 – Thiết kế kỹ thuật Frontend:** Đề xuất reviewer chốt các lựa chọn kỹ thuật còn phụ thuộc, bao gồm cơ chế Authentication/JWT và UI framework theo TD-02. Trạng thái: chờ reviewer xem xét và chấp thuận.
 
 Sau khi reviewer chấp thuận, các quyết định chính thức sẽ được ghi nhận bằng mã D tương ứng. Không tự đặt trước mã quyết định cho các đề xuất chưa được chấp thuận.
