@@ -7,6 +7,12 @@ import com.miniecommerce.backend.product.entity.Product;
 import com.miniecommerce.backend.product.entity.ProductStatus;
 import com.miniecommerce.backend.product.repository.ProductRepository;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.PersistenceContext;
+
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -36,6 +42,12 @@ class ProductControllerIntegrationTest {
 
     @Autowired
     private ProductRepository productRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    @Autowired
+    private EntityManagerFactory entityManagerFactory;
 
     @Test
     void shouldReturnActiveProductsWithDefaultPagination() throws Exception {
@@ -82,6 +94,103 @@ class ProductControllerIntegrationTest {
                         .value(org.hamcrest.Matchers.not(
                                 org.hamcrest.Matchers.hasItem("Inactive Product")
                         )));
+    }
+
+    @Test
+    void shouldFetchCategoryWithoutNPlusOneQueries() throws Exception {
+        Category category1 = createCategory();
+        Category category2 = createCategory();
+        Category category3 = createCategory();
+
+        createProduct(
+                category1,
+                "MO04 Product 1A",
+                "MO04 query test",
+                "MO04-" + UUID.randomUUID(),
+                "100000.00",
+                ProductStatus.ACTIVE
+        );
+
+        createProduct(
+                category1,
+                "MO04 Product 1B",
+                "MO04 query test",
+                "MO04-" + UUID.randomUUID(),
+                "110000.00",
+                ProductStatus.ACTIVE
+        );
+
+        createProduct(
+                category2,
+                "MO04 Product 2A",
+                "MO04 query test",
+                "MO04-" + UUID.randomUUID(),
+                "120000.00",
+                ProductStatus.ACTIVE
+        );
+
+        createProduct(
+                category2,
+                "MO04 Product 2B",
+                "MO04 query test",
+                "MO04-" + UUID.randomUUID(),
+                "130000.00",
+                ProductStatus.ACTIVE
+        );
+
+        createProduct(
+                category3,
+                "MO04 Product 3A",
+                "MO04 query test",
+                "MO04-" + UUID.randomUUID(),
+                "140000.00",
+                ProductStatus.ACTIVE
+        );
+
+        createProduct(
+                category3,
+                "MO04 Product 3B",
+                "MO04 query test",
+                "MO04-" + UUID.randomUUID(),
+                "150000.00",
+                ProductStatus.ACTIVE
+        );
+
+        entityManager.flush();
+        entityManager.clear();
+
+        SessionFactory sessionFactory =
+                entityManagerFactory.unwrap(SessionFactory.class);
+        Statistics statistics = sessionFactory.getStatistics();
+        statistics.clear();
+
+        mockMvc.perform(get("/products")
+                .param("keyword", "MO04")
+                .param("size", "50"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.content.length()").value(6))
+                .andExpect(jsonPath("$.data.content[*].category.name")
+                        .value(org.hamcrest.Matchers.containsInAnyOrder(
+                                category1.getName(),
+                                category1.getName(),
+                                category2.getName(),
+                                category2.getName(),
+                                category3.getName(),
+                                category3.getName()
+                        )));
+
+        long queryCount = statistics.getPrepareStatementCount();
+
+        System.out.println(
+                "MO-04 optimized prepared statement count: " + queryCount
+        );
+
+        org.junit.jupiter.api.Assertions.assertTrue(
+                queryCount <= 2,
+                "Expected at most 2 queries after applying the fetch optimization, "
+                        + "but got " + queryCount
+        );
     }
 
     @Test
