@@ -724,15 +724,16 @@ Tên branch, số PR và thứ tự merge sẽ được xác định theo trạn
 
 Các branch và PR dưới đây là cấu trúc dự kiến để tổ chức công việc. Việc tạo branch, mở PR và merge được thực hiện theo tiến độ thực tế, dependency và kết quả review.
 
-| PR dự kiến | Branch dự kiến | Phạm vi | Dependency / điều kiện merge |
-|---|---|---|---|
-| Backend Completion (đã hoàn thành) | `feature/backend-completion` | MO-06, Cancel Order, Edge Cases và Unit Test tổng hợp | Đã hoàn thành tại commit `45202a0`; Maven Test Suite: 187 tests, 0 failures, 0 errors |
-| Frontend Foundation | `feature/frontend-foundation` | Frontend Setup, Routing, Environment và API Layer | Là nền tảng cho các PR Frontend tiếp theo |
-| Frontend Authentication | `feature/frontend-authentication` | Login, Register, Authentication State và Protected Routes | Phụ thuộc Frontend Foundation và Auth API |
-| Frontend Product | `feature/frontend-product` | Product List, Search/Filter, Product Detail | Phụ thuộc API Layer và Product API |
-| Frontend Cart và Checkout | `feature/frontend-cart-checkout` | Cart UI và Checkout UI | Phụ thuộc Product và Cart API |
-| Frontend My Orders | `feature/frontend-my-orders` | My Orders, Order Detail và Cancel Order UI | Phụ thuộc Authentication, Order API và Backend Cancel Order |
-| Frontend UI Quality | `feature/frontend-ui-quality` | Loading/Error/Empty State, Responsive và hoàn thiện UI | Phụ thuộc các màn hình Customer chính |
+| PR dự kiến | Branch dự kiến | Phạm vi | Estimate | Dependency / điều kiện merge | Ngày dự kiến merge |
+|---|---|---|---:|---|---|
+| Backend Completion (đã hoàn thành) | `feature/backend-completion` | MO-06, Cancel Order, Edge Cases và Unit Test tổng hợp | 9h | Đã hoàn thành tại commit `45202a0`; Maven Test Suite: 187 tests, 0 failures, 0 errors | Đã hoàn thành |
+| Frontend Foundation | `feature/frontend-foundation` | Frontend Setup, Routing, Environment và API Layer | 6h | Là nền tảng cho các PR Frontend tiếp theo | 08/01/2027 |
+| Frontend Authentication | `feature/frontend-authentication` | Login, Register, Authentication State và Protected Routes | 8h | Phụ thuộc Frontend Foundation và Auth API | 14/01/2027 |
+| Frontend Product | `feature/frontend-product` | Product List, Search/Filter, Product Detail | 10h | Phụ thuộc API Layer và Product API | 21/01/2027 |
+| Frontend Cart | `feature/frontend-cart` | Cart UI | 4h | Phụ thuộc Frontend Product và Cart API | 25/01/2027 |
+| Frontend Checkout | `feature/frontend-checkout` | Checkout UI | 4h | Phụ thuộc Cart và Checkout API hiện có | 27/01/2027 |
+| Frontend My Orders | `feature/frontend-my-orders` | My Orders, Order Detail và Cancel Order UI | 4h | Phụ thuộc Authentication, Order API và Backend Cancel Order | 28/01/2027 |
+| Frontend UI Quality | `feature/frontend-ui-quality` | Loading/Error/Empty State, Responsive và hoàn thiện UI | 5h | Phụ thuộc các màn hình Customer chính | 29/01/2027 |
 
 **Nguyên tắc quản lý PR:**
 
