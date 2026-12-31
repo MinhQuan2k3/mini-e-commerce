@@ -726,7 +726,7 @@ Các branch và PR dưới đây là cấu trúc dự kiến để tổ chức c
 
 | PR dự kiến | Branch dự kiến | Phạm vi | Estimate | Dependency / điều kiện merge | Ngày dự kiến merge |
 |---|---|---|---:|---|---|
-| Backend Completion (đã hoàn thành) | `feature/backend-completion` | MO-06, Cancel Order, Edge Cases và Unit Test tổng hợp | 9h | Đã hoàn thành tại commit `45202a0`; Maven Test Suite: 187 tests, 0 failures, 0 errors | Đã hoàn thành |
+| Backend Completion (đã hoàn thành) | `feature/backend-completion` | MO-06, Cancel Order, Edge Cases và Unit Test tổng hợp | 9h | PR #23 đã merge tại commit `52dfa80`; MO-04 được hoàn thành bổ sung trong PR #25 tại commit `00f9a98`; Maven Test Suite: 187 tests, 0 failures, 0 errors | Đã hoàn thành |
 | Frontend Foundation | `feature/frontend-foundation` | Frontend Setup, Routing, Environment và API Layer | 6h | Là nền tảng cho các PR Frontend tiếp theo | 08/01/2027 |
 | Frontend Authentication | `feature/frontend-authentication` | Login, Register, Authentication State và Protected Routes | 8h | Phụ thuộc Frontend Foundation và Auth API | 14/01/2027 |
 | Frontend Product | `feature/frontend-product` | Product List, Search/Filter, Product Detail | 10h | Phụ thuộc API Layer và Product API | 21/01/2027 |
@@ -845,7 +845,7 @@ Các nội dung cần review:
 
 - **Phạm vi Baseline Estimate Tuần 4:** Giữ nguyên tổng Estimate 50h, gồm 41h Frontend Customer và 9h Backend Completion chuyển tiếp từ Baseline Estimate Tuần 3. Đây là phân bổ khối lượng công việc theo kế hoạch, không phải cam kết hoàn thành trong một tuần.
 - **Năng lực thực hiện:** Áp dụng giới hạn năng lực cam kết 12h/tuần theo các quyết định D-15 đến D-18. Không tiếp tục sử dụng giới hạn 40h/tuần của D-06 làm căn cứ lập lịch hiện hành. Không tự ý xóa task hoặc giảm Baseline Estimate để điều chỉnh theo năng lực tuần.
-- **Backend Completion:** Đã hoàn thành tại commit `45202a0`. Actual Time ghi nhận trong Tuần 4 là 6h cho các task thuộc Baseline Estimate Tuần 3; không tính trùng hoặc điều chỉnh tổng Baseline Estimate 208h.
+- **Backend Completion:** PR #23 đã merge tại commit `52dfa80`; MO-04 được hoàn thành bổ sung trong PR #25 tại commit `00f9a98`. Actual Time ghi nhận trong Tuần 4 là 6h cho các task thuộc Baseline Estimate Tuần 3; không tính trùng hoặc điều chỉnh tổng Baseline Estimate 208h.
 - **Phạm vi Frontend:** Chỉ triển khai Customer UI trong phạm vi hiện tại. Admin UI tiếp tục theo kế hoạch Tuần 5.
 - **Điều kiện bắt đầu Frontend:** Chỉ bắt đầu sau khi PR #24 được merge và reviewer chính thức xác nhận KH-03. Ngày 04/01/2027 là thời điểm dự kiến, không phải cam kết bắt đầu nếu dependency chưa được đáp ứng.
 - **Lựa chọn kỹ thuật Frontend:** Áp dụng các lựa chọn MVP đã thống nhất tại §3.8 làm cơ sở chuẩn bị triển khai. Việc thống nhất lựa chọn kỹ thuật không thay thế yêu cầu reviewer xác nhận chính thức KH-03.
@@ -873,4 +873,4 @@ Các nội dung cần review:
 | 2026-12-31  | KH-17: Đồng bộ kế hoạch Tuần 4 với Actual Time, trạng thái Backend Completion, năng lực 12h/tuần theo D-15 đến D-18 và điều kiện dependency Frontend; cập nhật forecast hoàn thành dự án | Phản ánh đúng tiến độ thực tế: Implementation 6h, Review Fix 4h, tổng Actual Time Tuần 4 là 10h; giữ nguyên Baseline Estimate 208h và chỉ bắt đầu Frontend sau khi PR #24 được merge và reviewer xác nhận KH-03 |
 ---
 
-**Trạng thái và kết quả ghi nhận đến 31/12/2026:** Backend Completion đã hoàn thành tại commit `45202a0`, với 187 tests, 0 failures và 0 errors. Actual Time Tuần 4 gồm 6h Implementation cho Backend Completion và 4h Review Fix, tổng cộng 10h. Frontend Customer (41h Baseline Estimate) chưa bắt đầu và chỉ được triển khai sau khi PR #24 được merge và reviewer chính thức xác nhận KH-03. Thời điểm bắt đầu dự kiến là 04/01/2027; forecast hoàn thành dự án 02/04/2027 cần được đánh giá lại sau khi các dependency được đáp ứng. Baseline Estimate toàn dự án giữ nguyên 208h.
+**Trạng thái và kết quả ghi nhận đến 31/12/2026:** Backend Completion đã được merge trong PR #23 tại commit `52dfa80`; MO-04 được hoàn thành bổ sung trong PR #25 tại commit `00f9a98`. Maven Test Suite ghi nhận 187 tests, 0 failures và 0 errors. Actual Time Tuần 4 gồm 6h Implementation cho Backend Completion và 4h Review Fix, tổng cộng 10h. Frontend Customer (41h Baseline Estimate) chưa bắt đầu và chỉ được triển khai sau khi PR #24 được merge và reviewer chính thức xác nhận KH-03. Thời điểm bắt đầu dự kiến là 04/01/2027; forecast hoàn thành dự án 02/04/2027 cần được đánh giá lại sau khi các dependency được đáp ứng. Baseline Estimate toàn dự án giữ nguyên 208h.
