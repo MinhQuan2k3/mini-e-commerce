@@ -3,10 +3,10 @@
 | Thông tin | Giá trị                                                                                                                  |
 |---|--------------------------------------------------------------------------------------------------------------------------|
 | Người lập | Nguyễn Minh Quân                                                                                                         |
-| Ngày cập nhật | 29/12/2026                                                                                                               |
-| Căn cứ | Kế hoạch triển khai Tuần 4; baseline Estimate Tuần 2–6; kết quả review PR #24 và các đề xuất đang chờ reviewer xác nhận. |
+| Ngày cập nhật | 31/12/2026                                                                                                               |
+| Căn cứ | Kế hoạch triển khai Tuần 4; baseline Estimate Tuần 2–6; kết quả review PR #24 và các quyết định D-15 đến D-18. |
 
-**Thời gian thực hiện:** Chưa xác định; phụ thuộc vào thời điểm reviewer xác nhận KH-03 và lịch triển khai được cập nhật.
+**Thời gian thực hiện dự kiến:** Từ 04/01/2027; ngày bắt đầu thực tế vẫn phụ thuộc vào việc PR #24 được merge và reviewer xác nhận KH-03. Ngày hoàn thành toàn dự án dự kiến: 02/04/2027.
 **Khối lượng phân bổ thực hiện Tuần 4:** 50 giờ, gồm 9 giờ Backend Completion chuyển tiếp từ baseline Tuần 3 và 41 giờ Frontend Customer.
 **Phạm vi:** Backend Completion (đã hoàn thành) và Frontend Customer (còn 41 giờ Estimate).
 
@@ -16,7 +16,7 @@
 
 ### 1.1. Mục tiêu
 
-Tuần 4 tập trung triển khai giao diện Frontend cho hệ thống Mini E-commerce, tích hợp với các API Backend đã hoàn thành, đồng thời xử lý các công việc Backend còn lại được chuyển tiếp từ Tuần 3.
+Phạm vi kế hoạch Tuần 4 ban đầu bao gồm triển khai giao diện Frontend Customer, tích hợp với các API Backend và xử lý các công việc Backend chuyển tiếp từ Tuần 3. Tại thời điểm cập nhật 31/12/2026, Backend Completion đã hoàn thành; Frontend Customer chưa bắt đầu và vẫn phụ thuộc vào các điều kiện tại §3.8 và §3.9.
 
 Các mục tiêu chính:
 
@@ -371,13 +371,13 @@ Kết quả cần đạt:
 
 **Wireframe tham chiếu:** M-01, M-02.
 
-### 3.8. Đề xuất lựa chọn kỹ thuật Frontend (KH-03)
+### 3.8. Lựa chọn kỹ thuật Frontend (KH-03)
 
-Các lựa chọn dưới đây là đề xuất kỹ thuật để reviewer xem xét và phê duyệt trước khi triển khai Frontend. Chưa xem các lựa chọn này là quyết định kiến trúc cuối cùng.
+Các lựa chọn kỹ thuật cốt lõi dưới đây phản ánh phương án đã thống nhất cho MVP và là cơ sở lập kế hoạch Frontend Customer. Cấu hình môi trường và cấu trúc thư mục là phương án tổ chức triển khai; có thể được điều chỉnh qua review mà không làm thay đổi các lựa chọn kỹ thuật cốt lõi. Việc bắt đầu Frontend vẫn phụ thuộc vào điều kiện xác nhận KH-03 được nêu dưới đây.
 
 #### 3.8.1. Framework và công cụ xây dựng
 
-**Đề xuất: React + Vite + JavaScript (ES Modules).**
+**Lựa chọn đã thống nhất: React + Vite + JavaScript (ES Modules).**
 
 Lý do:
 - React hỗ trợ xây dựng giao diện theo component, thuận tiện tái sử dụng các thành phần như Header, ProductCard, CartItem và Form.
@@ -386,7 +386,7 @@ Lý do:
 
 #### 3.8.2. Routing
 
-**Đề xuất: React Router.**
+**Lựa chọn đã thống nhất: React Router.**
 
 Lý do:
 - Hỗ trợ tổ chức các tuyến đường riêng cho Customer và Admin.
@@ -395,7 +395,7 @@ Lý do:
 
 #### 3.8.3. HTTP Client
 
-**Đề xuất: Axios.**
+**Lựa chọn đã thống nhất: Axios.**
 
 Lý do:
 - Hỗ trợ cấu hình tập trung `baseURL` và timeout.
@@ -405,7 +405,7 @@ Lý do:
 
 #### 3.8.4. Quản lý State
 
-**Đề xuất: React Context API kết hợp Hooks.**
+**Lựa chọn đã thống nhất: React Context API kết hợp Hooks.**
 
 Phạm vi sử dụng:
 - Auth Context: quản lý trạng thái đăng nhập, thông tin người dùng và vai trò.
@@ -418,7 +418,7 @@ Lý do:
 
 #### 3.8.5. CSS Framework
 
-**Đề xuất: Tailwind CSS thay vì Bootstrap.**
+**Lựa chọn đã thống nhất: Tailwind CSS thay vì Bootstrap.**
 
 Lý do:
 - Tailwind CSS cung cấp các utility class, thuận tiện tùy chỉnh giao diện theo thiết kế riêng.
@@ -461,7 +461,7 @@ Vì vậy, HttpOnly Cookie không phải thay đổi chỉ thực hiện ở Fro
 
 #### 3.8.7. Cấu hình môi trường và kết nối Backend
 
-**Đề xuất: sử dụng biến môi trường của Vite thông qua file `.env`.**
+**Phương án triển khai: sử dụng biến môi trường của Vite thông qua file `.env`.**
 
 Ví dụ:
 - `VITE_API_BASE_URL=http://localhost:8080/api`
@@ -506,14 +506,19 @@ Lý do:
 - Tách trang Customer và Admin để dễ kiểm soát phạm vi và quyền truy cập.
 - Tập trung cấu hình Axios và các API service để thuận tiện bảo trì.
 
-**Các nội dung cần reviewer xác nhận:**
-1. React + Vite + JavaScript có phù hợp không?
-2. React Router, Axios và Context API có được chấp thuận không?
-3. Tailwind CSS có được chọn thay Bootstrap không?
-4. `sessionStorage` có được chấp thuận cho phạm vi hiện tại, hay cần chuyển sang phương án HttpOnly Cookie và bổ sung công việc Backend?
-5. Cấu trúc thư mục Frontend đề xuất có phù hợp không?
+**Các lựa chọn kỹ thuật đã thống nhất trong kế hoạch:**
+- React + Vite + JavaScript (ES Modules).
+- React Router.
+- Axios.
+- React Context API kết hợp Hooks.
+- Tailwind CSS thay vì Bootstrap.
+- JWT lưu trong `sessionStorage` cho MVP; không triển khai HttpOnly Cookie trong phạm vi hiện tại.
 
-Frontend Foundation và các công việc phụ thuộc vào những lựa chọn kỹ thuật trên chỉ bắt đầu sau khi reviewer xác nhận các quyết định tương ứng.
+**Trạng thái xác nhận KH-03:**
+
+Các lựa chọn trên là cơ sở cập nhật kế hoạch, nhưng không thay thế xác nhận chính thức của reviewer. Frontend Foundation và các công việc phụ thuộc chỉ được bắt đầu sau khi PR #24 được merge và reviewer xác nhận KH-03. Nếu điều kiện này chưa đáp ứng, cần điều chỉnh lịch triển khai; không bắt đầu trước để giữ ngày dự kiến.
+
+Cấu trúc thư mục tại mục 3.8.8 là phương án tổ chức triển khai đề xuất, có thể điều chỉnh trong quá trình review.
 
 ### 3.9. Quan hệ phụ thuộc và thứ tự triển khai
 
@@ -521,24 +526,24 @@ Các dependency chính:
 
 - Frontend Foundation là nền tảng cho các giai đoạn Frontend tiếp theo.
 - Authentication phụ thuộc vào Frontend Foundation và Auth API.
-- Toàn bộ công việc Frontend Customer, bao gồm Frontend Foundation, Authentication, API Layer, Product, Cart, Checkout, My Orders và UI Quality/Responsive, chỉ bắt đầu sau khi reviewer xác nhận KH-03 và các lựa chọn kỹ thuật liên quan.
+- Toàn bộ công việc Frontend Customer, bao gồm Frontend Foundation, Authentication, API Layer, Product, Cart, Checkout, My Orders và UI Quality/Responsive, chỉ bắt đầu sau khi PR #24 được merge và reviewer xác nhận KH-03. Ngày 04/01/2027 là ngày bắt đầu dự kiến, không phải cam kết nếu các điều kiện này chưa được đáp ứng.
 - Sau khi KH-03 được xác nhận, triển khai theo thứ tự dependency; không tự chọn giải pháp thay thế hoặc triển khai trước các phần phụ thuộc vào quyết định chưa được phê duyệt.
 - Product phụ thuộc vào API Layer và Product API; thao tác Add to Cart sử dụng Cart API.
 - Cart và Checkout phụ thuộc vào Product và Cart API.
 - My Orders phụ thuộc vào Authentication, Order API và Backend Cancel Order.
 - UI Quality và Responsive áp dụng xuyên suốt quá trình xây dựng giao diện; Giai đoạn 7 tập trung rà soát và hoàn thiện tổng thể.
-- Backend Completion có thể triển khai song song với Frontend Foundation. Phần Cancel Order cần hoàn thành trước khi kiểm thử tích hợp luồng hủy đơn trong My Orders.
+- Backend Completion đã hoàn thành, bao gồm nghiệp vụ Cancel Order và các kiểm thử liên quan. Vì vậy, không còn công việc Backend Completion cần triển khai song song với Frontend Foundation. Khi Frontend được phép bắt đầu, My Orders có thể tích hợp và kiểm thử luồng hủy đơn thông qua Backend API hiện có.
 
 Thứ tự trên là định hướng phối hợp công việc, không phải lịch phân bổ giờ theo ngày. Lịch thực hiện và milestone cần được cập nhật theo tiến độ thực tế và khả năng đáp ứng dependency.
 
 ### 3.10. Lịch thực hiện và Cột mốc Tuần 4
 
-**Ngày cập nhật kế hoạch:** 29/12/2026.
+**Ngày cập nhật kế hoạch:** 31/12/2026.
 
 **Tình trạng tại thời điểm cập nhật:**
 
 - Backend Completion (9h Estimate) đã hoàn thành.
-- Frontend Customer (41h Estimate) chưa bắt đầu và chỉ được triển khai sau khi reviewer xác nhận các lựa chọn kỹ thuật tại mục 3.8 (KH-03).
+- Frontend Customer (41h Estimate) chưa bắt đầu; chỉ được triển khai sau khi PR #24 được merge và reviewer xác nhận KH-03.
 - Các công việc Tuần 5 và Tuần 6 chưa thực hiện.
 
 **Mục tiêu:** Tiếp tục hoàn thành phạm vi Frontend Customer của Tuần 4, sau đó triển khai các công việc Tuần 5 và Tuần 6 theo baseline Estimate đã thống nhất.
@@ -559,7 +564,7 @@ Căn cứ lập kế hoạch:
 
 **Điều kiện bắt đầu Frontend:**
 
-Frontend Foundation và các công việc phụ thuộc chỉ được bắt đầu sau khi reviewer xác nhận các lựa chọn kỹ thuật tại mục 3.8 (KH-03). Ngày reviewer xác nhận là mốc để xây dựng lịch triển khai Frontend, không phải căn cứ để thay đổi Actual Time hoặc Estimate đã ghi nhận.
+Frontend Foundation và các công việc phụ thuộc chỉ được bắt đầu sau khi PR #24 được merge và reviewer xác nhận KH-03. Ngày 04/01/2027 là ngày bắt đầu dự kiến, không phải cam kết nếu các điều kiện này chưa được đáp ứng. Nếu chưa đủ điều kiện, phải điều chỉnh lịch thay vì bắt đầu trước. Việc thay đổi lịch không làm thay đổi Actual Time hoặc baseline Estimate đã ghi nhận.
 
 **Dự trù thời gian review:**
 
@@ -590,7 +595,7 @@ Backend Completion được thực hiện trong Tuần 4 có Estimate 9h và đ�
 | Tuần 6 | 32h | Theo giới hạn 12h/tuần |
 | **Tổng cộng** | **119h** | **Khoảng 10 tuần năng lực thực hiện** |
 
-Phân bổ cụ thể theo tuần và ngày chỉ được chốt sau khi reviewer xác nhận KH-03 và các dependency liên quan. Không sử dụng ngày dự kiến cũ 24/12–31/12/2026 làm cam kết hoàn thành Frontend.
+119h / 12h mỗi tuần tương đương khoảng 10 tuần năng lực thực hiện, không đồng nghĩa với 10 tuần lịch liên tục. Thời gian chờ reviewer, ngày nghỉ, dependency và các yếu tố phát sinh có thể kéo dài thời gian theo lịch. Ngày 04/01/2027 là ngày bắt đầu dự kiến; lịch thực tế chỉ được triển khai khi PR #24 được merge và reviewer xác nhận KH-03.
 
 #### 3.10.4. Milestone theo kết quả
 
@@ -614,9 +619,9 @@ Với năng lực tối đa 12 giờ/tuần, khối lượng này tương đươ
 
 Do đó:
 
-- Mục tiêu hoàn thành toàn bộ dự án trước ngày 31/12/2026 không còn khả thi trong điều kiện giới hạn năng lực thực hiện tối đa 12 giờ/tuần. Vì vậy, thời gian hoàn thành Tuần 4 và ngày kết thúc toàn bộ dự án (D-15) sẽ được xác định lại theo tiến độ thực tế, thời điểm reviewer xác nhận KH-03, các dependency và thời gian review/fix.
+- Theo D-15, ngày hoàn thành toàn bộ dự án hiện được dự báo là 02/04/2027. Đây là mốc dự kiến theo năng lực và dependency, không phải cam kết; cần tiếp tục theo dõi và cập nhật khi có tiến độ thực tế.
 - Không duy trì mốc 31/12/2026 bằng cách tăng thời lượng làm việc vượt giới hạn đã thống nhất.
-- Ngày kết thúc dự án (D-15) cần được dự báo lại sau khi reviewer xác nhận KH-03 và lịch triển khai Frontend được xây dựng.
+- Sau khi PR #24 được merge và reviewer xác nhận KH-03, cần xây dựng lịch Frontend chi tiết và rà soát khả năng đáp ứng mốc 02/04/2027. Nếu có thay đổi đáng kể về dependency hoặc tiến độ, cập nhật ngày hoàn thành dự kiến và ghi rõ nguyên nhân.
 - D-15 là ngày hoàn thành dự kiến theo năng lực và dependency thực tế, không phải cam kết phải đạt bằng cách tăng thời lượng làm việc.
 - Khi phát sinh thay đổi tiến độ, cập nhật dự báo D-15 và ghi nhận nguyên nhân; không tự ý giảm baseline Estimate 208 giờ để phù hợp với ngày mục tiêu.
 
@@ -656,12 +661,11 @@ Do đó:
 
 ### 4.2. Backend chuyển tiếp
 
-- [ ] Cancel Order API hoàn thiện.
-- [ ] Edge Cases được xử lý.
-- [ ] Unit Test tổng hợp được bổ sung.
-- [ ] Các test hiện có không bị regression.
-- [ ] Maven Test Suite chạy thành công.
-
+- [x] Cancel Order API hoàn thiện.
+- [x] Edge Cases được xử lý.
+- [x] Unit Test tổng hợp được bổ sung.
+- [x] Các test hiện có không bị regression.
+- [x] Maven Test Suite chạy thành công (187 tests, 0 failures, 0 errors).
 ### 4.3. Tích hợp
 
 - [ ] Frontend sử dụng đúng API base URL.
@@ -722,7 +726,7 @@ Các branch và PR dưới đây là cấu trúc dự kiến để tổ chức c
 
 | PR dự kiến | Branch dự kiến | Phạm vi | Dependency / điều kiện merge |
 |---|---|---|---|
-| Backend Completion | `feature/backend-cancel-order` | MO-06, Cancel Order, Edge Cases và Unit Test tổng hợp | Dựa trên Backend hiện tại; phải đạt Maven Test Suite |
+| Backend Completion (đã hoàn thành) | `feature/backend-completion` | MO-06, Cancel Order, Edge Cases và Unit Test tổng hợp | Đã hoàn thành tại commit `45202a0`; Maven Test Suite: 187 tests, 0 failures, 0 errors |
 | Frontend Foundation | `feature/frontend-foundation` | Frontend Setup, Routing, Environment và API Layer | Là nền tảng cho các PR Frontend tiếp theo |
 | Frontend Authentication | `feature/frontend-authentication` | Login, Register, Authentication State và Protected Routes | Phụ thuộc Frontend Foundation và Auth API |
 | Frontend Product | `feature/frontend-product` | Product List, Search/Filter, Product Detail | Phụ thuộc API Layer và Product API |
@@ -778,23 +782,26 @@ Việc theo dõi phân biệt hai loại công việc:
 
 | Nhóm công việc | Estimate | Actual Time | Chênh lệch |
 |---|---:|---:|---:|
-| Backend Completion | 9h | Chưa ghi nhận | Chưa xác định |
+| Backend Completion | 9h | 6h | -3h |
 | Frontend Foundation | 6h | Chưa ghi nhận | Chưa xác định |
 | Authentication | 8h | Chưa ghi nhận | Chưa xác định |
 | Product | 10h | Chưa ghi nhận | Chưa xác định |
 | Cart và Checkout | 8h | Chưa ghi nhận | Chưa xác định |
 | My Orders | 4h | Chưa ghi nhận | Chưa xác định |
 | UI Quality và Responsive | 5h | Chưa ghi nhận | Chưa xác định |
-| **Tổng** | **50h** | **Chưa ghi nhận** | **Chưa xác định** |
+| **Tổng** | **50h** | **6h** | **-44h** |
 
-Actual Time của từng nhóm được tổng hợp từ Actual Time của các task tương ứng trong bảng ước lượng tổng thể. Không ghi nhận số liệu ước tính thay cho thời gian thực tế đã sử dụng.
+Actual Time của từng nhóm được tổng hợp từ Actual Time của các task tương ứng trong bảng ước lượng tổng thể. Backend Completion ghi nhận 6h thực hiện trong Tuần 4, thuộc các task Baseline Estimate của Tuần 3; không tính trùng hoặc điều chỉnh tổng Baseline Estimate 208h. Không ghi nhận số liệu ước tính thay cho thời gian thực tế đã sử dụng.
 
 #### 6.2.2. Review Fix Actual Time
 
 | Review Item | Nguồn | Estimate | Actual Time | Ghi chú |
 |---|---|---:|---:|---|
-| MO-06 – Fix ForbiddenException | PR #21 – Customer Order | 0h | Chưa ghi nhận | Theo dõi riêng; không điều chuyển Estimate từ tuần khác |
-| **Tổng** | | **0h** | **Chưa ghi nhận** | |
+| MO-06 – Fix ForbiddenException | PR #21 – Customer Order | 0h | 1h | Theo dõi riêng; không điều chuyển Estimate từ tuần khác |
+| MO-04 – Review Fix | PR #25 | 0h | 0.5h | Ghi nhận riêng theo review item |
+| Review Fix | PR #23 | 0h | 0.5h | Ghi nhận riêng theo review item |
+| Chỉnh sửa tài liệu sau review trước | PR #24 | 0h | 2h | Ghi nhận riêng; không cộng vào Implementation |
+| **Tổng** | | **0h** | **4h** | |
 
 Nếu phát sinh thêm review fix thuộc phạm vi Tuần 4, bổ sung từng review item vào bảng này và cập nhật bảng tổng hợp tương ứng.
 
@@ -802,9 +809,9 @@ Nếu phát sinh thêm review fix thuộc phạm vi Tuần 4, bổ sung từng r
 
 | Chỉ tiêu | Estimate | Actual Time |
 |---|---:|---:|
-| Implementation | 50h | Chưa ghi nhận |
-| Review Fix | 0h | Chưa ghi nhận |
-| **Tổng** | **50h** | **Chưa ghi nhận** |
+| Implementation | 50h | 6h |
+| Review Fix | 0h | 4h |
+| **Tổng** | **50h** | **10h** |
 
 Nguyên tắc ghi nhận:
 
@@ -831,26 +838,28 @@ Các nội dung cần review:
 - Khả năng responsive.
 - Chất lượng test và khả năng regression.
 
-### 7.2. Nguyên tắc áp dụng và đề xuất cần reviewer chốt
+### 7.2. Nguyên tắc áp dụng và trạng thái quyết định
 
 #### 7.2.1. Nguyên tắc áp dụng
 
-- **Phạm vi Tuần 4:** Bao gồm toàn bộ công việc có `Tuần thực hiện = 4` trong file ước lượng, gồm 41h Frontend và 9h Backend chuyển tiếp, tổng cộng 50h.
-- **Khối lượng công việc:** Tổng Estimate 50h vượt mức tối đa 40h/tuần trong nguyên tắc D-06. Giữ nguyên Estimate và phạm vi công việc hiện tại; theo dõi Actual Time và ghi nhận ảnh hưởng khi tổng kết tuần. Không tự ý xóa hoặc chuyển task để làm giảm tổng giờ.
-- **Phạm vi Frontend:** Tuần 4 tập trung vào Customer UI. Admin UI tiếp tục theo kế hoạch Tuần 5.
+- **Phạm vi Baseline Estimate Tuần 4:** Giữ nguyên tổng Estimate 50h, gồm 41h Frontend Customer và 9h Backend Completion chuyển tiếp từ Baseline Estimate Tuần 3. Đây là phân bổ khối lượng công việc theo kế hoạch, không phải cam kết hoàn thành trong một tuần.
+- **Năng lực thực hiện:** Áp dụng giới hạn năng lực cam kết 12h/tuần theo các quyết định D-15 đến D-18. Không tiếp tục sử dụng giới hạn 40h/tuần của D-06 làm căn cứ lập lịch hiện hành. Không tự ý xóa task hoặc giảm Baseline Estimate để điều chỉnh theo năng lực tuần.
+- **Backend Completion:** Đã hoàn thành tại commit `45202a0`. Actual Time ghi nhận trong Tuần 4 là 6h cho các task thuộc Baseline Estimate Tuần 3; không tính trùng hoặc điều chỉnh tổng Baseline Estimate 208h.
+- **Phạm vi Frontend:** Chỉ triển khai Customer UI trong phạm vi hiện tại. Admin UI tiếp tục theo kế hoạch Tuần 5.
+- **Điều kiện bắt đầu Frontend:** Chỉ bắt đầu sau khi PR #24 được merge và reviewer chính thức xác nhận KH-03. Ngày 04/01/2027 là thời điểm dự kiến, không phải cam kết bắt đầu nếu dependency chưa được đáp ứng.
+- **Lựa chọn kỹ thuật Frontend:** Áp dụng các lựa chọn MVP đã thống nhất tại §3.8 làm cơ sở chuẩn bị triển khai. Việc thống nhất lựa chọn kỹ thuật không thay thế yêu cầu reviewer xác nhận chính thức KH-03.
 - **Phạm vi thanh toán:** Checkout chỉ bao gồm thông tin giao hàng và Order Summary. Không bổ sung Payment Gateway hoặc lựa chọn phương thức thanh toán.
 - **Phụ thuộc API:** Frontend tích hợp dựa trên API Specification và Backend API hiện có. Nếu phát hiện API chưa đáp ứng yêu cầu, cần ghi nhận thành vấn đề hoặc thay đổi phạm vi riêng, không tự ý thay đổi hợp đồng API.
-- **Theo dõi review fix:** Các mục chuyển từ review Tuần 3 phải được truy vết theo mã review, nguồn, phạm vi và Actual Time. Không tự ý cộng thêm Estimate hoặc điều chuyển Estimate giữa các tuần khi chưa được reviewer chốt.
+- **Theo dõi review fix:** Các mục review fix phải được truy vết theo mã review, nguồn, phạm vi và Actual Time. Review Fix được theo dõi riêng với Implementation; không tự ý cộng Estimate hoặc điều chuyển Estimate giữa các tuần.
 
-#### 7.2.2. Đề xuất cần reviewer chốt
+#### 7.2.2. Trạng thái quyết định và dependency
 
-Các nội dung dưới đây là đề xuất, chưa được xem là quyết định chính thức:
-
-- **ĐX-1 – Lịch thực hiện Tuần 4:** Đề xuất lịch triển khai từ 24/12/2026 đến 31/12/2026 trước đây không còn được sử dụng làm lịch thực hiện hiện hành do giới hạn năng lực tối đa 12 giờ/tuần và thay đổi điều kiện dependency. Lịch triển khai mới sẽ được xây dựng sau khi reviewer xác nhận KH-03. Trạng thái: đề xuất cũ được thay thế, không áp dụng làm cam kết tiến độ.
-- **ĐX-2 – Thiết kế kỹ thuật Frontend:** Đề xuất reviewer chốt các lựa chọn kỹ thuật còn phụ thuộc, bao gồm cơ chế Authentication/JWT và UI framework theo TD-02. Trạng thái: chờ reviewer xem xét và chấp thuận.
-
-Sau khi reviewer chấp thuận, các quyết định chính thức sẽ được ghi nhận bằng mã D tương ứng. Không tự đặt trước mã quyết định cho các đề xuất chưa được chấp thuận.
-
+- **Năng lực 12h/tuần:** Đã thống nhất và áp dụng theo các quyết định D-15 đến D-18. Đây là căn cứ lập lịch hiện hành thay cho giả định năng lực 40h/tuần trước đây.
+- **Lựa chọn kỹ thuật Frontend MVP:** Đã thống nhất các lựa chọn tại §3.8, gồm React + Vite + JavaScript, React Router, Axios, Context API + Hooks, Tailwind CSS và JWT lưu trong `sessionStorage` cho MVP. Cấu trúc thư mục và `.env` là chi tiết triển khai đề xuất, có thể điều chỉnh khi thực hiện.
+- **KH-03:** Chưa được xem là hoàn tất về mặt dependency cho đến khi reviewer chính thức xác nhận. Các lựa chọn kỹ thuật đã thống nhất không đồng nghĩa với việc dependency này đã được thông qua.
+- **PR #24:** Phải được merge trước khi bắt đầu Frontend. Không mặc định PR đã merge nếu chưa có xác nhận.
+- **Lịch triển khai:** Dự kiến bắt đầu từ 04/01/2027 sau khi đáp ứng đầy đủ điều kiện dependency. Mốc hoàn thành dự kiến 02/04/2027 là forecast, không phải cam kết tiến độ; cần đánh giá lại khi PR #24 được merge và KH-03 được xác nhận.
+- **Theo dõi và điều chỉnh:** Khi dependency thay đổi hoặc lịch thực tế khác forecast, cập nhật kế hoạch và ghi nhận quyết định tương ứng. Không tự đặt mã quyết định cho nội dung chưa được reviewer chấp thuận.
 ### 7.3. Change Log
 
 | Ngày        | Nội dung thay đổi | Lý do |
@@ -859,7 +868,8 @@ Sau khi reviewer chấp thuận, các quyết định chính thức sẽ đượ
 | 2026-12-23  | KH-05: Bổ sung bảng truy vết MO-04, MO-05, MO-06, MO-07, TK-05 và CA-05; phân biệt Estimate của nhóm công việc với Actual Time của từng mục review | Làm rõ phạm vi công việc chuyển tiếp từ review Tuần 3 và tránh tính trùng Estimate |
 | 2026-12-23  | KH-11: Loại bỏ D-20; MO-06 được xác định là review fix liên quan PR #21 – Customer Order, Estimate 0h và Actual Time ghi riêng tại dòng Sửa theo review Tuần 4 | Không điều chuyển Estimate từ Buffer Tuần 6 và giữ nguyên Buffer 5h |
 | 2026-12-23  | KH-06: Bổ sung khung thời gian triển khai Tuần 4 từ 24/12 đến 31/12/2026, lịch thực hiện dự kiến, milestone theo kết quả và cấu trúc branch/PR | Làm rõ kế hoạch theo dõi tiến độ, dependency và điều kiện hoàn thành; giữ nguyên tổng Estimate 50h và yêu cầu ghi nhận Actual Time theo thực tế |
-| 2026-12-23  | KH-08: Bổ sung Manual Smoke Test Checklist tại §4.3.1, bao phủ các luồng Customer chính và nguyên tắc ghi nhận kết quả kiểm tra | Cụ thể hóa tiêu chí kiểm tra tích hợp, không tăng Estimate Tuần 4 và không thay thế Test Case chi tiết của Tuần 5
+| 2026-12-23  | KH-08: Bổ sung Manual Smoke Test Checklist tại §4.3.1, bao phủ các luồng Customer chính và nguyên tắc ghi nhận kết quả kiểm tra | Cụ thể hóa tiêu chí kiểm tra tích hợp, không tăng Estimate Tuần 4 và không thay thế Test Case chi tiết của Tuần 5 |
+| 2026-12-31  | KH-17: Đồng bộ kế hoạch Tuần 4 với Actual Time, trạng thái Backend Completion, năng lực 12h/tuần theo D-15 đến D-18 và điều kiện dependency Frontend; cập nhật forecast hoàn thành dự án | Phản ánh đúng tiến độ thực tế: Implementation 6h, Review Fix 4h, tổng Actual Time Tuần 4 là 10h; giữ nguyên Baseline Estimate 208h và chỉ bắt đầu Frontend sau khi PR #24 được merge và reviewer xác nhận KH-03 |
 ---
 
-**Kết quả kỳ vọng cuối Tuần 4:** Hoàn thành các chức năng Customer Frontend theo estimate, hoàn thiện ba nhóm công việc Backend chuyển tiếp, tích hợp được các luồng nghiệp vụ chính giữa Frontend và Backend, đồng thời có kết quả kiểm thử và ghi nhận Actual Time đầy đủ.
+**Trạng thái và kết quả ghi nhận đến 31/12/2026:** Backend Completion đã hoàn thành tại commit `45202a0`, với 187 tests, 0 failures và 0 errors. Actual Time Tuần 4 gồm 6h Implementation cho Backend Completion và 4h Review Fix, tổng cộng 10h. Frontend Customer (41h Baseline Estimate) chưa bắt đầu và chỉ được triển khai sau khi PR #24 được merge và reviewer chính thức xác nhận KH-03. Thời điểm bắt đầu dự kiến là 04/01/2027; forecast hoàn thành dự án 02/04/2027 cần được đánh giá lại sau khi các dependency được đáp ứng. Baseline Estimate toàn dự án giữ nguyên 208h.
